@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Iron RcamO" />
+  <meta name="theme-color" content="#050505" />
   <title>Iron RcamO</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23050505'/%3E%3Crect x='10' y='74' width='80' height='10' rx='3' fill='%23DFFF00'/%3E%3Crect x='14' y='66' width='12' height='26' rx='2' fill='%23DFFF00'/%3E%3Crect x='74' y='66' width='12' height='26' rx='2' fill='%23DFFF00'/%3E%3Cpath d='M36 66 L36 42 L26 30 L34 26 L42 18 L54 14 L52 24 L68 34 L62 46 L52 44 L54 66 Z' fill='%23DFFF00'/%3E%3C/svg%3E" />
+  <!-- App-Icon für Browser-Tab & iPhone Home-Bildschirm (Pferd mit Hantel in Neon-Gelb / Schwarz) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23050505'/%3E%3Crect x='6' y='6' width='168' height='168' rx='34' fill='none' stroke='%23DFFF00' stroke-width='6'/%3E%3Crect x='22' y='132' width='136' height='14' rx='5' fill='%23DFFF00'/%3E%3Crect x='28' y='118' width='18' height='42' rx='4' fill='%23DFFF00'/%3E%3Crect x='134' y='118' width='18' height='42' rx='4' fill='%23DFFF00'/%3E%3Crect x='16' y='125' width='10' height='28' rx='3' fill='%23DFFF00'/%3E%3Crect x='154' y='125' width='10' height='28' rx='3' fill='%23DFFF00'/%3E%3Cpath d='M64 118 L66 76 L46 56 L58 44 L70 35 L92 24 L96 42 L126 60 L114 82 L94 78 L98 118 Z' fill='%23DFFF00'/%3E%3Ccircle cx='84' cy='50' r='4.5' fill='%23050505'/%3E%3Cpath d='M78 22 L88 12 L94 26 Z' fill='%23DFFF00'/%3E%3C/svg%3E" />
+  <link id="apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <style>
     :root {
       --bg: #050505;
@@ -28,7 +34,6 @@
       min-height: 100vh;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -42,7 +47,7 @@
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand svg { width: 38px; height: 38px; flex-shrink: 0; }
+    .brand svg { width: 40px; height: 40px; flex-shrink: 0; }
     .brand h1 { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.5px; }
     .brand h1 span { color: var(--accent); }
     .icon-btn {
@@ -56,7 +61,6 @@
     }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* Layout */
     main { max-width: 760px; margin: 0 auto; padding: 16px; }
     .view { display: none; }
     .view.active { display: block; animation: fade .18s ease; }
@@ -73,7 +77,6 @@
     .card h3 { font-size: 0.95rem; margin-bottom: 6px; }
     .muted { color: var(--muted); font-size: 0.85rem; }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -106,7 +109,6 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    /* Stats */
     .stat {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -117,7 +119,6 @@
     .stat .val { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
     .stat .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
 
-    /* Chips / Badges */
     .chip {
       display: inline-block;
       font-size: 0.72rem;
@@ -129,7 +130,6 @@
     }
     .chip.accent { border-color: var(--accent); color: var(--accent); background: rgba(223,255,0,.08); }
 
-    /* Inputs */
     input, select, textarea {
       width: 100%;
       background: var(--surface-2);
@@ -141,7 +141,6 @@
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
 
-    /* Workout sets table */
     .set-row {
       display: grid;
       grid-template-columns: 32px 1fr 1fr 44px;
@@ -149,12 +148,7 @@
       align-items: center;
       margin-bottom: 6px;
     }
-    .set-num {
-      text-align: center;
-      font-weight: 800;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
+    .set-num { text-align: center; font-weight: 800; color: var(--muted); font-size: 0.85rem; }
     .set-done input { border-color: var(--accent); color: var(--accent); }
     .check-btn {
       height: 36px;
@@ -167,7 +161,6 @@
     }
     .check-btn.done { background: var(--accent); color: #050505; border-color: var(--accent); }
 
-    /* Timer Bar */
     .timer-bar {
       display: flex;
       justify-content: space-between;
@@ -180,7 +173,6 @@
     }
     .timer-time { font-size: 1.3rem; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
 
-    /* Calendar */
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
     .cal-head { font-size: 0.72rem; color: var(--muted); padding-bottom: 4px; font-weight: 700; }
     .cal-day {
@@ -209,7 +201,6 @@
     }
     .cal-day.empty { background: transparent; cursor: default; }
 
-    /* Bottom Nav */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -239,7 +230,6 @@
     .nav-btn.active { color: var(--accent); }
     .nav-btn span.ico { font-size: 1.2rem; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -265,16 +255,17 @@
 
   <header>
     <div class="brand">
-      <!-- Pferd mit Hantel Logo -->
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Iron RcamO Logo">
-        <rect width="100" height="100" rx="22" fill="#0f0f0f" stroke="#dfff00" stroke-width="4"/>
-        <!-- Hantel -->
-        <rect x="14" y="74" width="72" height="8" rx="3" fill="#dfff00"/>
-        <rect x="18" y="66" width="11" height="24" rx="2" fill="#dfff00"/>
-        <rect x="71" y="66" width="11" height="24" rx="2" fill="#dfff00"/>
-        <!-- Pferdekopf -->
-        <path d="M35 66 L36 42 L24 31 L31 24 L38 19 L50 13 L53 23 L70 34 L63 46 L52 44 L54 66 Z" fill="#dfff00"/>
-        <circle cx="46" cy="28" r="2.6" fill="#0f0f0f"/>
+      <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" aria-label="Iron RcamO App Icon">
+        <rect width="180" height="180" rx="38" fill="#050505"/>
+        <rect x="6" y="6" width="168" height="168" rx="34" fill="none" stroke="#dfff00" stroke-width="6"/>
+        <rect x="22" y="132" width="136" height="14" rx="5" fill="#dfff00"/>
+        <rect x="28" y="118" width="18" height="42" rx="4" fill="#dfff00"/>
+        <rect x="134" y="118" width="18" height="42" rx="4" fill="#dfff00"/>
+        <rect x="16" y="125" width="10" height="28" rx="3" fill="#dfff00"/>
+        <rect x="154" y="125" width="10" height="28" rx="3" fill="#dfff00"/>
+        <path d="M64 118 L66 76 L46 56 L58 44 L70 35 L92 24 L96 42 L126 60 L114 82 L94 78 L98 118 Z" fill="#dfff00"/>
+        <circle cx="84" cy="50" r="4.5" fill="#050505"/>
+        <path d="M78 22 L88 12 L94 26 Z" fill="#dfff00"/>
       </svg>
       <h1>Iron <span>RcamO</span></h1>
     </div>
@@ -288,7 +279,7 @@
         <div class="between" style="margin-bottom:10px;">
           <div>
             <h2>Home Gym Zentrale</h2>
-            <p class="muted">PH Fitness Fusion X Pro Rack • Latzug-Turm • Olympia-LH • Boxsack</p>
+            <p class="muted" id="ex-count-label">95+ Übungen • Fusion X Pro Rack • Latzug-Turm • Olympia-LH • Boxsack</p>
           </div>
         </div>
         <div class="grid-3">
@@ -390,7 +381,10 @@
     <!-- ÜBUNGEN -->
     <section id="view-exercises" class="view">
       <div class="card">
-        <h2>Übungen &amp; Geräte</h2>
+        <div class="between" style="margin-bottom:8px;">
+          <h2 style="margin:0;">Übungen &amp; Geräte</h2>
+          <span class="chip accent" id="ex-filtered-count">0 Übungen</span>
+        </div>
         <div class="row" style="margin-bottom:10px;">
           <input type="text" id="ex-search" placeholder="Übung suchen..." oninput="renderExercises()" style="flex:1;" />
           <select id="ex-group-filter" onchange="renderExercises()" style="width:130px;">
@@ -421,7 +415,6 @@
     </section>
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="showView('dashboard', this)"><span class="ico">🏠</span>Dashboard</button>
     <button class="nav-btn" onclick="showView('workout', this)"><span class="ico">🏋️</span>Training</button>
@@ -430,7 +423,6 @@
     <button class="nav-btn" onclick="showView('history', this)"><span class="ico">📈</span>Verlauf</button>
   </nav>
 
-  <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop">
     <div class="modal">
       <div class="between" style="margin-bottom:12px;">
@@ -449,7 +441,38 @@
   </div>
 
 <script>
-const STORAGE_KEY = 'iron_rcamo_data_v1';
+// PNG Apple-Touch-Icon aus Canvas erzeugen, damit das iPhone Home-Bildschirm-Bild gestochen scharf erscheint
+(function generateAppleIcon() {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#050505';
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.strokeStyle = '#dfff00';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(8, 8, 164, 164);
+    ctx.fillStyle = '#dfff00';
+    // Hantel
+    ctx.fillRect(22, 132, 136, 14);
+    ctx.fillRect(28, 118, 18, 42);
+    ctx.fillRect(134, 118, 18, 42);
+    ctx.fillRect(16, 125, 10, 28);
+    ctx.fillRect(154, 125, 10, 28);
+    // Pferdekopf-Silhouette
+    ctx.beginPath();
+    ctx.moveTo(64, 118); ctx.lineTo(66, 76); ctx.lineTo(46, 56);
+    ctx.lineTo(58, 44); ctx.lineTo(70, 35); ctx.lineTo(92, 24);
+    ctx.lineTo(96, 42); ctx.lineTo(126, 60); ctx.lineTo(114, 82);
+    ctx.lineTo(94, 78); ctx.lineTo(98, 118); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#050505';
+    ctx.beginPath(); ctx.arc(84, 50, 4.5, 0, Math.PI * 2); ctx.fill();
+    document.getElementById('apple-icon').href = c.toDataURL('image/png');
+  } catch (e) {}
+})();
+
+const STORAGE_KEY = 'iron_rcamo_data_v2';
 
 const DEFAULT_EQUIPMENT = [
   'PH Fitness Fusion X Pro Rack (Kabelzug)',
@@ -463,66 +486,117 @@ const DEFAULT_EQUIPMENT = [
 ];
 
 const DEFAULT_EXERCISES = [
-  // Rücken
+  // --- RÜCKEN (15) ---
   { id: 'lat_front', name: 'Latzug vor den Kopf (zur Brust)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
   { id: 'lat_behind', name: 'Latzug hinter den Kopf', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'row_wide', name: 'Rudern breit', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'row_close', name: 'Rudern eng', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'lat_close', name: 'Latzug enger Parallelgriff', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'lat_under', name: 'Latzug Untergriff (Supiniert)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'lat_1arm', name: 'Latzug einarmig am Kabelzug', group: 'Rücken', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'straight_arm', name: 'Überzüge am Kabelzug (Straight-Arm Pulldown)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'row_wide', name: 'Rudern breit am Kabelzug', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'row_close', name: 'Rudern eng am Kabelzug', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'row_1arm_cable', name: 'Kabelrudern einarmig', group: 'Rücken', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'bb_row', name: 'Langhantel-Rudern vorgebeugt', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'pendlay', name: 'Pendlay Rows (Langhantel)', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
   { id: 'db_row', name: 'Kurzhantel-Rudern einarmig', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'deadlift', name: 'Kreuzheben', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'shrugs', name: 'Shrugs mit Kurzhanteln', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'chest_sup_row', name: 'Kurzhantel-Rudern brustgestützt (Schrägbank)', group: 'Rücken', equip: 'Hantelbank', type: 'reps' },
+  { id: 'deadlift', name: 'Kreuzheben klassisch', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'shrugs_db', name: 'Shrugs mit Kurzhanteln', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'shrugs_bb', name: 'Shrugs mit Langhantel', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'pullup', name: 'Klimmzüge (Rack)', group: 'Rücken', equip: 'Eigengewicht', type: 'reps' },
 
-  // Brust
+  // --- BRUST (14) ---
   { id: 'bench', name: 'Bankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'incline_bb', name: 'Schrägbankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'decline_bb', name: 'Negativ-Bankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'db_bench', name: 'Bankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
   { id: 'incline_db', name: 'Schrägbankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
   { id: 'db_fly', name: 'Fliegende mit Kurzhanteln (Flachbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
   { id: 'db_fly_inc', name: 'Fliegende mit Kurzhanteln (Schrägbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'cable_cross', name: 'Cable Crossovers', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'cable_cross', name: 'Cable Crossovers (von oben)', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'cable_cross_low', name: 'Cable Crossovers (von unten)', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'cable_press', name: 'Brustpresse am Kabelzug', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'pullover', name: 'Überzüge mit Kurzhantel', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'dips_chest', name: 'Brust-Dips', group: 'Brust', equip: 'Eigengewicht', type: 'reps' },
+  { id: 'pushup', name: 'Liegestütze klassisch', group: 'Brust', equip: 'Eigengewicht', type: 'reps' },
+  { id: 'pushup_wide', name: 'Liegestütze breit', group: 'Brust', equip: 'Eigengewicht', type: 'reps' },
 
-  // Schultern
-  { id: 'ohp', name: 'Schulterdrücken (Langhantel)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  // --- SCHULTERN (13) ---
+  { id: 'ohp', name: 'Schulterdrücken stehend (Langhantel)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'ohp_db', name: 'Schulterdrücken sitzend (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
   { id: 'arnold', name: 'Arnold Press', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'lat_raise_db', name: 'Seitheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
   { id: 'cable_lat', name: 'Seitheben am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'front_raise_db', name: 'Frontheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
   { id: 'cable_front', name: 'Frontheben am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'face_pull', name: 'Face Pulls am Kabelzug (Seil)', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'rev_fly_cable', name: 'Reverse Flys am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'bent_lat', name: 'Vorgebeugtes Seitheben', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'bent_lat', name: 'Vorgebeugtes Seitheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'upright_bb', name: 'Aufrechtes Rudern (Langhantel)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'upright_cable', name: 'Aufrechtes Rudern am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'landmine_press', name: 'Landmine Press (Schulter)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps' },
 
-  // Bizeps
+  // --- BIZEPS (11) ---
   { id: 'cable_curl', name: 'Bizepscurls am Kabelzug (Stange/SZ)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'cable_hammer', name: 'Hammercurls am Kabelzug (Seil)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'cable_curl_1', name: 'Kabelcurls einarmig', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'cable_overhead', name: 'Überkopf-Kabelcurls (Doppel-Bizeps)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'bb_curl', name: 'Langhantel-Curls', group: 'Bizeps', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'db_curl', name: 'Kurzhantel-Curls stehend', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'hammer_db', name: 'Hammercurls (Kurzhanteln)', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'incline_curl', name: 'Schrägbank-Curls (Kurzhanteln)', group: 'Bizeps', equip: 'Hantelbank', type: 'reps' },
   { id: 'conc_curl', name: 'Konzentrationscurls', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'spider_curl', name: 'Spider Curls (Hantelbank)', group: 'Bizeps', equip: 'Hantelbank', type: 'reps' },
+  { id: 'rev_curl_cable', name: 'Reverse Curls am Kabelzug', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
 
-  // Trizeps
+  // --- TRIZEPS (10) ---
   { id: 'tri_push', name: 'Trizepsdrücken am Kabelzug (Seil/Stange)', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'tri_push_rev', name: 'Trizepsdrücken Untergriff am Kabelzug', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'tri_overhead', name: 'Trizepsdrücken über Kopf (Seil)', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'tri_kick_cable', name: 'Trizeps-Kickbacks am Kabelzug', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
   { id: 'tri_kick_db', name: 'Kurzhantel-Kickbacks', group: 'Trizeps', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'skullcrusher', name: 'Stirndrücken / Skullcrushers', group: 'Trizeps', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'close_bench', name: 'Enges Bankdrücken (Langhantel)', group: 'Trizeps', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'french_press_db', name: 'Überkopf-Trizepsdrücken (Kurzhantel)', group: 'Trizeps', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'bench_dips', name: 'Bank-Dips', group: 'Trizeps', equip: 'Hantelbank', type: 'reps' },
+  { id: 'diamond_pushup', name: 'Diamant-Liegestütze', group: 'Trizeps', equip: 'Eigengewicht', type: 'reps' },
 
-  // Beine
+  // --- BEINE (16) ---
   { id: 'squat', name: 'Kniebeugen (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'front_squat', name: 'Frontkniebeugen', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'front_squat', name: 'Frontkniebeugen (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'box_squat', name: 'Box Squats (Hantelbank)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
   { id: 'goblet', name: 'Goblet Squats', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'lunges', name: 'Ausfallschritte mit Kurzhanteln', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'bss', name: 'Bulgarische Kniebeugen', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'sumo_deadlift', name: 'Sumo-Kreuzheben', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
   { id: 'rdl', name: 'Rumänisches Kreuzheben (RDL)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'hip_thrust', name: 'Hip Thrusts', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'calf', name: 'Wadenheben stehend', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'rdl_db', name: 'Rumänisches Kreuzheben (Kurzhanteln)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'good_morning', name: 'Good Mornings (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'lunges', name: 'Ausfallschritte mit Kurzhanteln', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'rev_lunges', name: 'Ausfallschritte rückwärts (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'bss', name: 'Bulgarische Kniebeugen (Split Squats)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'step_ups', name: 'Step-Ups auf die Hantelbank', group: 'Beine', equip: 'Hantelbank', type: 'reps' },
+  { id: 'hip_thrust', name: 'Hip Thrusts (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'cable_pull_through', name: 'Cable Pull-Throughs', group: 'Beine', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'calf', name: 'Wadenheben stehend (Kurzhanteln)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'calf_seated', name: 'Wadenheben sitzend (Hantelbank)', group: 'Beine', equip: 'Hantelbank', type: 'reps' },
 
-  // Bauch
+  // --- BAUCH (8) ---
   { id: 'cable_crunch', name: 'Kabel-Crunches', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'woodchopper', name: 'Woodchoppers am Kabelzug', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'pallof', name: 'Pallof Press am Kabelzug', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'leg_raise_hang', name: 'Beinheben hängend (Rack)', group: 'Bauch', equip: 'Eigengewicht', type: 'reps' },
+  { id: 'russian_twist', name: 'Russian Twists', group: 'Bauch', equip: 'Eigengewicht', type: 'reps' },
+  { id: 'bicycle', name: 'Bicycle Crunches', group: 'Bauch', equip: 'Eigengewicht', type: 'reps' },
   { id: 'plank', name: 'Plank', group: 'Bauch', equip: 'Eigengewicht', type: 'time' },
+  { id: 'side_plank', name: 'Seitstütz (Side Plank)', group: 'Bauch', equip: 'Eigengewicht', type: 'time' },
 
-  // Boxsack / Cardio
+  // --- BOXSACK / CARDIO (7) ---
   { id: 'bag_free', name: 'Boxsack-Runden (Freies Boxen)', group: 'Cardio', equip: 'Boxsack', type: 'time' },
   { id: 'bag_jc', name: 'Jab-Cross-Kombinationen', group: 'Cardio', equip: 'Boxsack', type: 'time' },
   { id: 'bag_hooks', name: 'Haken & Uppercuts', group: 'Cardio', equip: 'Boxsack', type: 'time' },
   { id: 'bag_hiit', name: 'Boxsack HIIT-Intervalle', group: 'Cardio', equip: 'Boxsack', type: 'time' },
-  { id: 'spin', name: 'Spinning Bike Einheit', group: 'Cardio', equip: 'Spinning Bike', type: 'time' }
+  { id: 'bag_speed', name: 'Speed-Kombos (30s Sprint)', group: 'Cardio', equip: 'Boxsack', type: 'time' },
+  { id: 'spin', name: 'Spinning Bike Einheit', group: 'Cardio', equip: 'Spinning Bike', type: 'time' },
+  { id: 'spin_hiit', name: 'Spinning Bike Intervalle', group: 'Cardio', equip: 'Spinning Bike', type: 'time' }
 ];
 
 const DEFAULT_PLANS = [
@@ -579,8 +653,8 @@ function getExercise(id) {
   return state.exercises.find(e => e.id === id);
 }
 
-// ---------- DASHBOARD ----------
 function renderDashboard() {
+  document.getElementById('ex-count-label').textContent = `${state.exercises.length} Übungen • Fusion X Pro Rack • Latzug-Turm • Olympia-LH • Boxsack`;
   document.getElementById('stat-total').textContent = state.history.length;
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -597,7 +671,6 @@ function renderDashboard() {
   `).join('');
 }
 
-// ---------- WÜRFELN (REGEL: Brust != Rücken, Beine immer alleine) ----------
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -613,34 +686,26 @@ function rollWorkout() {
     const choices = ['chest', 'back', 'legs'];
     focus = choices[Math.floor(Math.random() * choices.length)];
   }
-
   let picked = [];
   let title = '';
-
   if (focus === 'legs') {
-    // Beine IMMER alleine
     title = '🎲 Zufall: Beine (alleine)';
     picked = shuffle(state.exercises.filter(e => e.group === 'Beine')).slice(0, 6);
   } else if (focus === 'chest') {
-    // Brust + Trizeps/Schulter (KEIN Rücken!)
     title = '🎲 Zufall: Brust-Fokus';
     const chest = shuffle(state.exercises.filter(e => e.group === 'Brust')).slice(0, 3);
     const tri = shuffle(state.exercises.filter(e => e.group === 'Trizeps')).slice(0, 2);
     const sh = shuffle(state.exercises.filter(e => e.group === 'Schultern' && !e.name.includes('Reverse'))).slice(0, 1);
     picked = [...chest, ...tri, ...sh];
   } else {
-    // Rücken + Bizeps/hintere Schulter (KEINE Brust!)
     title = '🎲 Zufall: Rücken-Fokus';
     const back = shuffle(state.exercises.filter(e => e.group === 'Rücken')).slice(0, 4);
     const bi = shuffle(state.exercises.filter(e => e.group === 'Bizeps')).slice(0, 2);
     const sh = shuffle(state.exercises.filter(e => e.group === 'Schultern' && (e.name.includes('Face') || e.name.includes('Reverse') || e.name.includes('Vorgebeugtes')))).slice(0, 1);
     picked = [...back, ...bi, ...sh];
   }
-
   lastDiceWorkout = { name: title, exIds: picked.map(e => e.id) };
-
-  const res = document.getElementById('dice-result');
-  res.innerHTML = `
+  document.getElementById('dice-result').innerHTML = `
     <div style="background:var(--surface-2); border:1px solid var(--accent); border-radius:10px; padding:12px;">
       <div class="between" style="margin-bottom:8px;">
         <strong style="color:var(--accent);">${title}</strong>
@@ -653,21 +718,12 @@ function rollWorkout() {
   `;
 }
 
-function startDiceWorkout() {
-  if (!lastDiceWorkout) return;
-  beginWorkout(lastDiceWorkout.name, lastDiceWorkout.exIds);
-}
+function startDiceWorkout() { if (lastDiceWorkout) beginWorkout(lastDiceWorkout.name, lastDiceWorkout.exIds); }
+function rollAndGo() { showView('dashboard'); rollWorkout(); }
 
-function rollAndGo() {
-  showView('dashboard');
-  rollWorkout();
-}
-
-// ---------- LIVE WORKOUT ----------
 function startPlan(planId) {
   const plan = state.plans.find(p => p.id === planId);
-  if (!plan) return;
-  beginWorkout(plan.name, plan.exIds);
+  if (plan) beginWorkout(plan.name, plan.exIds);
 }
 
 function beginWorkout(name, exIds) {
@@ -697,9 +753,7 @@ function beginWorkout(name, exIds) {
 function updateElapsed() {
   if (!activeWorkout) return;
   const s = Math.floor((Date.now() - activeWorkout.startTime) / 1000);
-  const m = String(Math.floor(s / 60)).padStart(2, '0');
-  const sec = String(s % 60).padStart(2, '0');
-  document.getElementById('live-elapsed').textContent = `${m}:${sec}`;
+  document.getElementById('live-elapsed').textContent = `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
 }
 
 function renderWorkoutView() {
@@ -710,20 +764,15 @@ function renderWorkoutView() {
     emptyArea.style.display = 'block';
     document.getElementById('plans-list').innerHTML = state.plans.map(p => `
       <div class="between" style="padding:10px 0; border-bottom:1px solid var(--border);">
-        <div>
-          <strong>${p.name}</strong>
-          <div class="muted">${p.exIds.length} Übungen</div>
-        </div>
+        <div><strong>${p.name}</strong><div class="muted">${p.exIds.length} Übungen</div></div>
         <button class="btn btn-sm" onclick="startPlan('${p.id}')">Start</button>
       </div>
     `).join('');
     return;
   }
-
   activeArea.style.display = 'block';
   emptyArea.style.display = 'none';
   document.getElementById('live-plan-name').textContent = activeWorkout.name;
-
   document.getElementById('live-exercises').innerHTML = activeWorkout.exercises.map((ex, ei) => `
     <div class="card">
       <div class="between" style="margin-bottom:8px;">
@@ -731,19 +780,18 @@ function renderWorkoutView() {
         <button class="btn btn-sm btn-outline" onclick="addSet(${ei})">+ Satz</button>
       </div>
       <div class="set-row muted" style="font-size:0.72rem;">
-        <div>#</div><div>${ex.type === 'time' ? 'Runde / Info' : 'kg'}</div><div>${ex.type === 'time' ? 'Zeit' : 'Wdh.'}</div><div>OK</div>
+        <div>#</div><div>${ex.type === 'time' ? 'Runde' : 'kg'}</div><div>${ex.type === 'time' ? 'Zeit' : 'Wdh.'}</div><div>OK</div>
       </div>
       ${ex.sets.map((st, si) => `
         <div class="set-row ${st.done ? 'set-done' : ''}">
           <div class="set-num">${si+1}</div>
-          <input type="text" placeholder="${ex.type === 'time' ? 'z.B. R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value" />
+          <input type="text" placeholder="${ex.type === 'time' ? 'R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value" />
           <input type="text" placeholder="${ex.type === 'time' ? '180s' : '10'}" value="${st.r}" oninput="activeWorkout.exercises[${ei}].sets[${si}].r=this.value" />
           <button class="check-btn ${st.done ? 'done' : ''}" onclick="toggleSet(${ei},${si})">✓</button>
         </div>
       `).join('')}
     </div>
   `).join('');
-
   document.getElementById('add-ex-select').innerHTML = state.exercises.map(e => `<option value="${e.id}">${e.name} (${e.group})</option>`).join('');
 }
 
@@ -761,26 +809,16 @@ function toggleSet(ei, si) {
 }
 
 function addExerciseToLive() {
-  const id = document.getElementById('add-ex-select').value;
-  const ex = getExercise(id);
+  const ex = getExercise(document.getElementById('add-ex-select').value);
   if (!ex) return;
-  activeWorkout.exercises.push({
-    id: ex.id, name: ex.name, type: ex.type,
-    sets: [{ w: '', r: ex.type === 'time' ? '180s' : '10', done: false }]
-  });
+  activeWorkout.exercises.push({ id: ex.id, name: ex.name, type: ex.type, sets: [{ w: '', r: ex.type === 'time' ? '180s' : '10', done: false }] });
   renderWorkoutView();
 }
 
 function finishWorkout() {
   if (!activeWorkout) return;
   const durationMin = Math.max(1, Math.round((Date.now() - activeWorkout.startTime) / 60000));
-  state.history.unshift({
-    id: Date.now(),
-    date: new Date().toISOString(),
-    name: activeWorkout.name,
-    durationMin,
-    exercises: activeWorkout.exercises
-  });
+  state.history.unshift({ id: Date.now(), date: new Date().toISOString(), name: activeWorkout.name, durationMin, exercises: activeWorkout.exercises });
   saveState();
   activeWorkout = null;
   clearInterval(elapsedInterval);
@@ -796,7 +834,6 @@ function cancelWorkout() {
   renderWorkoutView();
 }
 
-// Rest Timer + Web Audio Beep
 function startRest(sec) {
   clearInterval(restInterval);
   restSecondsLeft = sec;
@@ -804,57 +841,36 @@ function startRest(sec) {
   restInterval = setInterval(() => {
     restSecondsLeft--;
     updateRestDisplay();
-    if (restSecondsLeft <= 0) {
-      clearInterval(restInterval);
-      playBeep();
-    }
+    if (restSecondsLeft <= 0) { clearInterval(restInterval); playBeep(); }
   }, 1000);
 }
-function stopRest() {
-  clearInterval(restInterval);
-  restSecondsLeft = 90;
-  updateRestDisplay();
-}
+function stopRest() { clearInterval(restInterval); restSecondsLeft = 90; updateRestDisplay(); }
 function updateRestDisplay() {
-  const m = String(Math.floor(Math.max(0, restSecondsLeft) / 60)).padStart(2, '0');
-  const s = String(Math.max(0, restSecondsLeft) % 60).padStart(2, '0');
-  document.getElementById('rest-display').textContent = `${m}:${s}`;
+  document.getElementById('rest-display').textContent = `${String(Math.floor(Math.max(0, restSecondsLeft)/60)).padStart(2,'0')}:${String(Math.max(0, restSecondsLeft)%60).padStart(2,'0')}`;
 }
 function playBeep() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.25);
+    osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.25);
   } catch (e) {}
 }
 
-// ---------- CALENDAR ----------
-function changeMonth(delta) {
-  calDate.setMonth(calDate.getMonth() + delta);
-  renderCalendar();
-}
-
+function changeMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
 function renderCalendar() {
   const y = calDate.getFullYear(), m = calDate.getMonth();
   const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
   document.getElementById('cal-title').textContent = `${months[m]} ${y}`;
-
-  const first = new Date(y, m, 1);
-  let startDay = (first.getDay() + 6) % 7; // Mo=0
+  const startDay = (new Date(y, m, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const todayStr = new Date().toISOString().slice(0, 10);
-
   let html = '';
   for (let i = 0; i < startDay; i++) html += `<div class="cal-day empty"></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const has = state.history.some(w => w.date.slice(0, 10) === dateStr);
-    const isToday = dateStr === todayStr;
-    html += `<div class="cal-day ${has ? 'has-workout' : ''} ${isToday ? 'today' : ''}" onclick="showDayDetail('${dateStr}')">${d}</div>`;
+    html += `<div class="cal-day ${has ? 'has-workout' : ''} ${dateStr === todayStr ? 'today' : ''}" onclick="showDayDetail('${dateStr}')">${d}</div>`;
   }
   document.getElementById('cal-days').innerHTML = html;
 }
@@ -862,70 +878,39 @@ function renderCalendar() {
 function showDayDetail(dateStr) {
   const items = state.history.filter(w => w.date.slice(0, 10) === dateStr);
   const box = document.getElementById('cal-day-detail');
-  if (!items.length) {
-    box.innerHTML = `<h2>${dateStr}</h2><p class="muted">Kein Training an diesem Tag gespeichert.</p>`;
-    return;
-  }
-  box.innerHTML = `<h2>${dateStr}</h2>` + items.map(w => `
-    <div style="padding:8px 0; border-bottom:1px solid var(--border);">
-      <strong>${w.name}</strong> <span class="muted">(${w.durationMin} Min.)</span>
-      <div class="muted">${w.exercises.length} Übungen</div>
-    </div>
-  `).join('');
+  if (!items.length) { box.innerHTML = `<h2>${dateStr}</h2><p class="muted">Kein Training an diesem Tag gespeichert.</p>`; return; }
+  box.innerHTML = `<h2>${dateStr}</h2>` + items.map(w => `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><strong>${w.name}</strong> <span class="muted">(${w.durationMin} Min.)</span><div class="muted">${w.exercises.length} Übungen</div></div>`).join('');
 }
 
-// ---------- EXERCISES ----------
 function renderExercises() {
   const equipSel = document.getElementById('ex-equip-filter');
   if (equipSel.options.length <= 1) {
-    state.equipment.forEach(eq => {
-      const o = document.createElement('option');
-      o.value = eq; o.textContent = eq;
-      equipSel.appendChild(o);
-    });
+    state.equipment.forEach(eq => { const o = document.createElement('option'); o.value = eq; o.textContent = eq; equipSel.appendChild(o); });
   }
   const q = document.getElementById('ex-search').value.toLowerCase();
   const grp = document.getElementById('ex-group-filter').value;
   const eq = equipSel.value;
-
-  const list = state.exercises.filter(e =>
-    (!q || e.name.toLowerCase().includes(q)) &&
-    (!grp || e.group === grp) &&
-    (!eq || e.equip === eq)
-  );
-
+  const list = state.exercises.filter(e => (!q || e.name.toLowerCase().includes(q)) && (!grp || e.group === grp) && (!eq || e.equip === eq));
+  document.getElementById('ex-filtered-count').textContent = `${list.length} Übungen`;
   document.getElementById('exercises-list').innerHTML = list.map(e => `
     <div style="padding:10px 0; border-bottom:1px solid var(--border);">
-      <div class="between">
-        <strong>${e.name}</strong>
-        <span class="chip accent">${e.group}</span>
-      </div>
+      <div class="between"><strong>${e.name}</strong><span class="chip accent">${e.group}</span></div>
       <div class="muted" style="margin-top:3px;">${e.equip}</div>
     </div>
   `).join('') || `<p class="muted">Keine Übungen gefunden.</p>`;
 }
 
-// ---------- HISTORY ----------
 function renderHistory() {
   const box = document.getElementById('history-list');
-  if (!state.history.length) {
-    box.innerHTML = `<p class="muted">Noch keine Trainings gespeichert.</p>`;
-    return;
-  }
+  if (!state.history.length) { box.innerHTML = `<p class="muted">Noch keine Trainings gespeichert.</p>`; return; }
   box.innerHTML = state.history.map(w => `
     <div style="padding:12px 0; border-bottom:1px solid var(--border);">
-      <div class="between">
-        <strong>${w.name}</strong>
-        <span class="chip">${w.date.slice(0,10)} • ${w.durationMin} Min.</span>
-      </div>
-      <div class="muted" style="margin-top:4px;">
-        ${w.exercises.map(e => `${e.name} (${e.sets.filter(s=>s.done).length}/${e.sets.length})`).join(' • ')}
-      </div>
+      <div class="between"><strong>${w.name}</strong><span class="chip">${w.date.slice(0,10)} • ${w.durationMin} Min.</span></div>
+      <div class="muted" style="margin-top:4px;">${w.exercises.map(e => `${e.name} (${e.sets.filter(s=>s.done).length}/${e.sets.length})`).join(' • ')}</div>
     </div>
   `).join('');
 }
 
-// ---------- SETTINGS / BACKUP ----------
 function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
 function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
 
@@ -942,21 +927,14 @@ function importData(e) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    try {
-      state = JSON.parse(reader.result);
-      saveState();
-      closeSettings();
-      renderDashboard();
-      alert('Backup erfolgreich geladen!');
-    } catch (err) {
-      alert('Ungültige JSON-Datei.');
-    }
+    try { state = JSON.parse(reader.result); saveState(); closeSettings(); renderDashboard(); alert('Backup erfolgreich geladen!'); }
+    catch (err) { alert('Ungültige JSON-Datei.'); }
   };
   reader.readAsText(file);
 }
 
 function resetData() {
-  if (!confirm('Alle gespeicherten Daten zurücksetzen und Standard-Übungen neu laden?')) return;
+  if (!confirm('Alle gespeicherten Daten zurücksetzen und alle 95+ Übungen neu laden?')) return;
   localStorage.removeItem(STORAGE_KEY);
   state = loadState();
   saveState();
@@ -964,7 +942,6 @@ function resetData() {
   renderDashboard();
 }
 
-// Init
 renderDashboard();
 </script>
 </body>
