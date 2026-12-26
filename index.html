@@ -119,6 +119,19 @@
     .stat .val { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
     .stat .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
 
+    .stat-highlight {
+      margin-top: 8px;
+      background: rgba(223,255,0,.07);
+      border: 1px solid rgba(223,255,0,.45);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-highlight .val { font-size: 1.45rem; font-weight: 900; color: var(--accent); }
+    .stat-highlight .lbl { font-size: 0.78rem; color: var(--text); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
     .chip {
       display: inline-block;
       font-size: 0.72rem;
@@ -170,6 +183,8 @@
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .timer-time { font-size: 1.3rem; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
 
@@ -287,6 +302,10 @@
           <div class="stat"><div class="val" id="stat-week">0</div><div class="lbl">Diese Woche</div></div>
           <div class="stat"><div class="val" id="stat-sets">0</div><div class="lbl">Sätze ges.</div></div>
         </div>
+        <div class="stat-highlight">
+          <span class="lbl">🏋️ Insgesamt bewegtes Gewicht</span>
+          <span class="val" id="stat-volume">0 kg</span>
+        </div>
       </div>
 
       <!-- Zufalls-Generator -->
@@ -319,7 +338,10 @@
         <div class="timer-bar">
           <div>
             <div class="muted" id="live-plan-name">Aktives Training</div>
-            <div class="timer-time" id="live-elapsed">00:00</div>
+            <div class="row" style="gap:12px;">
+              <span class="timer-time" id="live-elapsed">00:00</span>
+              <span class="chip accent" id="live-volume">0 kg bewegt</span>
+            </div>
           </div>
           <div style="text-align:right;">
             <div class="muted">Pausentimer</div>
@@ -453,13 +475,11 @@
     ctx.lineWidth = 8;
     ctx.strokeRect(8, 8, 164, 164);
     ctx.fillStyle = '#dfff00';
-    // Hantel
     ctx.fillRect(22, 132, 136, 14);
     ctx.fillRect(28, 118, 18, 42);
     ctx.fillRect(134, 118, 18, 42);
     ctx.fillRect(16, 125, 10, 28);
     ctx.fillRect(154, 125, 10, 28);
-    // Pferdekopf-Silhouette
     ctx.beginPath();
     ctx.moveTo(64, 118); ctx.lineTo(66, 76); ctx.lineTo(46, 56);
     ctx.lineTo(58, 44); ctx.lineTo(70, 35); ctx.lineTo(92, 24);
@@ -486,7 +506,7 @@ const DEFAULT_EQUIPMENT = [
 ];
 
 const DEFAULT_EXERCISES = [
-  // --- RÜCKEN (15) ---
+  // --- RÜCKEN (17) ---
   { id: 'lat_front', name: 'Latzug vor den Kopf (zur Brust)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
   { id: 'lat_behind', name: 'Latzug hinter den Kopf', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
   { id: 'lat_close', name: 'Latzug enger Parallelgriff', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
@@ -631,6 +651,36 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+// ---------- VOLUMEN / GEWICHT BERECHNUNG ----------
+function calcWorkoutVolume(workout) {
+  if (!workout || !workout.exercises) return 0;
+  let total = 0;
+  workout.exercises.forEach(ex => {
+    if (ex.type === 'time') return;
+    (ex.sets || []).forEach(st => {
+      if (!st.done) return;
+      const w = parseFloat(String(st.w || '0').replace(',', '.')) || 0;
+      const r = parseFloat(String(st.r || '0').replace(',', '.')) || 0;
+      total += w * r;
+    });
+  });
+  return Math.round(total);
+}
+
+function formatVolume(kg) {
+  if (kg >= 10000) {
+    return `${(kg / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} t`;
+  }
+  return `${Math.round(kg).toLocaleString('de-DE')} kg`;
+}
+
+function updateLiveVolume() {
+  const el = document.getElementById('live-volume');
+  if (el && activeWorkout) {
+    el.textContent = `${formatVolume(calcWorkoutVolume(activeWorkout))} bewegt`;
+  }
+}
+
 function showView(id, btn) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + id).classList.add('active');
@@ -661,6 +711,9 @@ function renderDashboard() {
   document.getElementById('stat-week').textContent = state.history.filter(w => new Date(w.date) >= weekAgo).length;
   const totalSets = state.history.reduce((sum, w) => sum + w.exercises.reduce((s, e) => s + e.sets.filter(x => x.done).length, 0), 0);
   document.getElementById('stat-sets').textContent = totalSets;
+
+  const totalVolume = state.history.reduce((sum, w) => sum + (typeof w.volume === 'number' ? w.volume : calcWorkoutVolume(w)), 0);
+  document.getElementById('stat-volume').textContent = formatVolume(totalVolume);
 
   const box = document.getElementById('dashboard-plans');
   box.innerHTML = state.plans.map(p => `
@@ -773,6 +826,7 @@ function renderWorkoutView() {
   activeArea.style.display = 'block';
   emptyArea.style.display = 'none';
   document.getElementById('live-plan-name').textContent = activeWorkout.name;
+  updateLiveVolume();
   document.getElementById('live-exercises').innerHTML = activeWorkout.exercises.map((ex, ei) => `
     <div class="card">
       <div class="between" style="margin-bottom:8px;">
@@ -785,8 +839,8 @@ function renderWorkoutView() {
       ${ex.sets.map((st, si) => `
         <div class="set-row ${st.done ? 'set-done' : ''}">
           <div class="set-num">${si+1}</div>
-          <input type="text" placeholder="${ex.type === 'time' ? 'R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value" />
-          <input type="text" placeholder="${ex.type === 'time' ? '180s' : '10'}" value="${st.r}" oninput="activeWorkout.exercises[${ei}].sets[${si}].r=this.value" />
+          <input type="text" placeholder="${ex.type === 'time' ? 'R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value; updateLiveVolume();" />
+          <input type="text" placeholder="${ex.type === 'time' ? '180s' : '10'}" value="${st.r}" oninput="activeWorkout.exercises[${ei}].sets[${si}].r=this.value; updateLiveVolume();" />
           <button class="check-btn ${st.done ? 'done' : ''}" onclick="toggleSet(${ei},${si})">✓</button>
         </div>
       `).join('')}
@@ -818,7 +872,15 @@ function addExerciseToLive() {
 function finishWorkout() {
   if (!activeWorkout) return;
   const durationMin = Math.max(1, Math.round((Date.now() - activeWorkout.startTime) / 60000));
-  state.history.unshift({ id: Date.now(), date: new Date().toISOString(), name: activeWorkout.name, durationMin, exercises: activeWorkout.exercises });
+  const volume = calcWorkoutVolume(activeWorkout);
+  state.history.unshift({
+    id: Date.now(),
+    date: new Date().toISOString(),
+    name: activeWorkout.name,
+    durationMin,
+    volume,
+    exercises: activeWorkout.exercises
+  });
   saveState();
   activeWorkout = null;
   clearInterval(elapsedInterval);
@@ -879,7 +941,10 @@ function showDayDetail(dateStr) {
   const items = state.history.filter(w => w.date.slice(0, 10) === dateStr);
   const box = document.getElementById('cal-day-detail');
   if (!items.length) { box.innerHTML = `<h2>${dateStr}</h2><p class="muted">Kein Training an diesem Tag gespeichert.</p>`; return; }
-  box.innerHTML = `<h2>${dateStr}</h2>` + items.map(w => `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><strong>${w.name}</strong> <span class="muted">(${w.durationMin} Min.)</span><div class="muted">${w.exercises.length} Übungen</div></div>`).join('');
+  box.innerHTML = `<h2>${dateStr}</h2>` + items.map(w => {
+    const vol = typeof w.volume === 'number' ? w.volume : calcWorkoutVolume(w);
+    return `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><strong>${w.name}</strong> <span class="muted">(${w.durationMin} Min. • ${formatVolume(vol)})</span><div class="muted">${w.exercises.length} Übungen</div></div>`;
+  }).join('');
 }
 
 function renderExercises() {
@@ -903,12 +968,19 @@ function renderExercises() {
 function renderHistory() {
   const box = document.getElementById('history-list');
   if (!state.history.length) { box.innerHTML = `<p class="muted">Noch keine Trainings gespeichert.</p>`; return; }
-  box.innerHTML = state.history.map(w => `
-    <div style="padding:12px 0; border-bottom:1px solid var(--border);">
-      <div class="between"><strong>${w.name}</strong><span class="chip">${w.date.slice(0,10)} • ${w.durationMin} Min.</span></div>
-      <div class="muted" style="margin-top:4px;">${w.exercises.map(e => `${e.name} (${e.sets.filter(s=>s.done).length}/${e.sets.length})`).join(' • ')}</div>
-    </div>
-  `).join('');
+  box.innerHTML = state.history.map(w => {
+    const vol = typeof w.volume === 'number' ? w.volume : calcWorkoutVolume(w);
+    return `
+      <div style="padding:12px 0; border-bottom:1px solid var(--border);">
+        <div class="between">
+          <strong>${w.name}</strong>
+          <span class="chip accent">${formatVolume(vol)}</span>
+        </div>
+        <div class="muted" style="font-size:0.78rem; margin-top:2px;">${w.date.slice(0,10)} • ${w.durationMin} Min.</div>
+        <div class="muted" style="margin-top:4px;">${w.exercises.map(e => `${e.name} (${e.sets.filter(s=>s.done).length}/${e.sets.length})`).join(' • ')}</div>
+      </div>
+    `;
+  }).join('');
 }
 
 function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
