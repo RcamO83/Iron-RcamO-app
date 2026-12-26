@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-title" content="Iron RcamO" />
   <meta name="theme-color" content="#050505" />
   <title>Iron RcamO</title>
-  <!-- App-Icon für Browser-Tab & iPhone Home-Bildschirm (Pferd mit Hantel in Neon-Gelb / Schwarz) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23050505'/%3E%3Crect x='6' y='6' width='168' height='168' rx='34' fill='none' stroke='%23DFFF00' stroke-width='6'/%3E%3Crect x='22' y='132' width='136' height='14' rx='5' fill='%23DFFF00'/%3E%3Crect x='28' y='118' width='18' height='42' rx='4' fill='%23DFFF00'/%3E%3Crect x='134' y='118' width='18' height='42' rx='4' fill='%23DFFF00'/%3E%3Crect x='16' y='125' width='10' height='28' rx='3' fill='%23DFFF00'/%3E%3Crect x='154' y='125' width='10' height='28' rx='3' fill='%23DFFF00'/%3E%3Cpath d='M64 118 L66 76 L46 56 L58 44 L70 35 L92 24 L96 42 L126 60 L114 82 L94 78 L98 118 Z' fill='%23DFFF00'/%3E%3Ccircle cx='84' cy='50' r='4.5' fill='%23050505'/%3E%3Cpath d='M78 22 L88 12 L94 26 Z' fill='%23DFFF00'/%3E%3C/svg%3E" />
   <link id="apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <style>
@@ -102,7 +101,8 @@
     }
     .btn-outline:hover { background: var(--surface-2); border-color: var(--accent); color: var(--accent); }
     .btn-danger { background: rgba(255,69,69,.15); color: var(--danger); border: 1px solid rgba(255,69,69,.4); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-xs { padding: 3px 7px; font-size: 0.75rem; border-radius: 6px; }
 
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -116,8 +116,8 @@
       padding: 12px;
       text-align: center;
     }
-    .stat .val { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
-    .stat .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+    .stat .val { font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+    .stat .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
 
     .stat-highlight {
       margin-top: 8px;
@@ -129,7 +129,7 @@
       justify-content: space-between;
       align-items: center;
     }
-    .stat-highlight .val { font-size: 1.45rem; font-weight: 900; color: var(--accent); }
+    .stat-highlight .val { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
     .stat-highlight .lbl { font-size: 0.78rem; color: var(--text); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 
     .chip {
@@ -152,16 +152,16 @@
       padding: 8px 10px;
       font-size: 0.9rem;
     }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
 
     .set-row {
       display: grid;
-      grid-template-columns: 32px 1fr 1fr 44px;
+      grid-template-columns: 26px 1fr 1fr 40px 30px;
       gap: 6px;
       align-items: center;
       margin-bottom: 6px;
     }
-    .set-num { text-align: center; font-weight: 800; color: var(--muted); font-size: 0.85rem; }
+    .set-num { text-align: center; font-weight: 800; color: var(--muted); font-size: 0.82rem; }
     .set-done input { border-color: var(--accent); color: var(--accent); }
     .check-btn {
       height: 36px;
@@ -173,6 +173,26 @@
       font-weight: 900;
     }
     .check-btn.done { background: var(--accent); color: #050505; border-color: var(--accent); }
+    .del-set-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .del-set-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+    .last-hint {
+      font-size: 0.74rem;
+      color: var(--accent);
+      background: rgba(223,255,0,.07);
+      border-left: 2px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
 
     .timer-bar {
       display: flex;
@@ -181,7 +201,7 @@
       background: var(--surface-2);
       border: 1px solid var(--accent);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       margin-bottom: 12px;
       flex-wrap: wrap;
       gap: 8px;
@@ -225,20 +245,30 @@
     }
     .ex-item:hover { background: var(--surface-2); }
 
-    .ex-preview-box {
-      width: 100%;
-      height: 200px;
+    .desc-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      line-height: 1.5;
+      font-size: 0.9rem;
       margin-bottom: 12px;
     }
-    .ex-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width .25s ease;
+    }
 
     nav.bottom-nav {
       position: fixed;
@@ -286,7 +316,9 @@
       border-radius: var(--radius);
       padding: 18px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
   </style>
 </head>
@@ -308,7 +340,10 @@
       </svg>
       <h1>Iron <span>RcamO</span></h1>
     </div>
-    <button class="icon-btn" onclick="openSettings()" title="Einstellungen">⚙️</button>
+    <div class="row" style="gap:6px;">
+      <button class="icon-btn" onclick="openTools()" title="Rechner & Tools">🧮</button>
+      <button class="icon-btn" onclick="openSettings()" title="Einstellungen">⚙️</button>
+    </div>
   </header>
 
   <main>
@@ -330,8 +365,16 @@
           <span class="lbl">🏋️ Insgesamt bewegtes Gewicht</span>
           <span class="val" id="stat-volume">0 kg</span>
         </div>
+        <div style="margin-top:12px;">
+          <div class="between" style="font-size:0.78rem;">
+            <span class="muted">Wochenziel (<span id="week-goal-text">0 / 4</span> Einheiten)</span>
+            <span style="color:var(--accent); font-weight:700;" id="streak-text">🔥 0 Wochen</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="week-progress" style="width:0%;"></div></div>
+        </div>
       </div>
 
+      <!-- Training würfeln -->
       <div class="card">
         <h2>🎲 Training würfeln</h2>
         <p class="muted" style="margin-bottom:10px;">
@@ -349,9 +392,29 @@
         <div id="dice-result"></div>
       </div>
 
+      <!-- Bestleistungen (PRs) -->
+      <div class="card">
+        <h2>🏆 Deine Bestleistungen (PRs)</h2>
+        <div id="pr-list" class="muted" style="font-size:0.85rem;">Noch keine Rekorde gespeichert.</div>
+      </div>
+
+      <!-- Schnellstart Pläne -->
       <div class="card">
         <h2>Schnellstart Pläne</h2>
         <div id="dashboard-plans" class="grid-2"></div>
+      </div>
+
+      <!-- Körpergewicht -->
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h2 style="margin:0;">⚖️ Körpergewicht</h2>
+          <span class="chip accent" id="bw-latest">— kg</span>
+        </div>
+        <div class="row">
+          <input type="number" step="0.1" id="bw-input" placeholder="z. B. 62.5" style="flex:1;" />
+          <button class="btn btn-sm" onclick="addBodyweight()">Speichern</button>
+        </div>
+        <div id="bw-history" class="muted" style="font-size:0.78rem; margin-top:8px;"></div>
       </div>
     </section>
 
@@ -361,17 +424,20 @@
         <div class="timer-bar">
           <div>
             <div class="muted" id="live-plan-name">Aktives Training</div>
-            <div class="row" style="gap:12px;">
+            <div class="row" style="gap:8px; margin-top:2px;">
               <span class="timer-time" id="live-elapsed">00:00</span>
               <span class="chip accent" id="live-volume">0 kg bewegt</span>
             </div>
           </div>
           <div style="text-align:right;">
-            <div class="muted">Pausentimer</div>
-            <div class="row" style="margin-top:2px;">
-              <span class="timer-time" id="rest-display" style="font-size:1.1rem;">01:30</span>
-              <button class="btn btn-sm" onclick="startRest(90)">90s</button>
-              <button class="btn btn-sm btn-outline" onclick="stopRest()">⏹</button>
+            <div class="muted" style="font-size:0.72rem;">Pausentimer</div>
+            <div class="row" style="margin-top:2px; gap:4px; justify-content:flex-end;">
+              <span class="timer-time" id="rest-display" style="font-size:1.05rem; margin-right:4px;">01:30</span>
+              <button class="btn btn-xs" onclick="startRest(60)">60s</button>
+              <button class="btn btn-xs" onclick="startRest(90)">90s</button>
+              <button class="btn btn-xs" onclick="startRest(120)">120s</button>
+              <button class="btn btn-xs btn-outline" onclick="stopRest()">⏹</button>
+              <button class="btn btn-xs btn-danger" onclick="cancelWorkout()" title="Training verwerfen">🗑 Löschen</button>
             </div>
           </div>
         </div>
@@ -430,7 +496,7 @@
           <h2 style="margin:0;">Übungen &amp; Geräte</h2>
           <span class="chip accent" id="ex-filtered-count">0 Übungen</span>
         </div>
-        <p class="muted" style="font-size:0.78rem; margin-bottom:10px;">Tippe auf eine Übung für Beispielbild &amp; Kurzanleitung.</p>
+        <p class="muted" style="font-size:0.78rem; margin-bottom:10px;">Tippe auf eine Übung für die genaue Ausführung &amp; deine eigenen Notizen.</p>
         <div class="row" style="margin-bottom:10px;">
           <input type="text" id="ex-search" placeholder="Übung suchen..." oninput="renderExercises()" style="flex:1;" />
           <select id="ex-group-filter" onchange="renderExercises()" style="width:130px;">
@@ -473,23 +539,52 @@
     <button class="nav-btn" onclick="showView('history', this)"><span class="ico">📈</span>Verlauf</button>
   </nav>
 
-  <!-- Übungs-Vorschau / Bild-Modal -->
+  <!-- Übungs-Beschreibung & Notizen Modal (ohne Bilder) -->
   <div id="ex-modal" class="modal-backdrop" onclick="if(event.target===this) closeExModal()">
     <div class="modal">
       <div class="between" style="margin-bottom:10px;">
         <h2 id="ex-modal-title" style="color:var(--accent); font-size:1.05rem;">Übung</h2>
         <button class="btn btn-sm btn-outline" onclick="closeExModal()">✕</button>
       </div>
-      <div class="ex-preview-box" id="ex-modal-img-wrap"></div>
       <div class="row" style="margin-bottom:10px;">
         <span class="chip accent" id="ex-modal-group"></span>
         <span class="chip" id="ex-modal-equip"></span>
       </div>
-      <p class="muted" id="ex-modal-desc" style="line-height:1.45; margin-bottom:10px;"></p>
-      <p class="muted" style="font-size:0.72rem;">Eigenes Bild hinterlegen: Lade in GitHub eine Datei als <code id="ex-modal-path" style="color:var(--accent);">img/beispiel.jpg</code> hoch.</p>
+      <div class="desc-box" id="ex-modal-desc"></div>
+      <label class="muted" style="font-size:0.78rem; display:block; margin-bottom:4px;">Deine Notiz (z. B. Kabelzug-Loch, Bankwinkel, Griff):</label>
+      <textarea id="ex-modal-note" rows="3" placeholder="Eigene Einstellung oder Hinweis speichern..."></textarea>
+      <button class="btn btn-block" style="margin-top:10px;" onclick="saveExNote()">Notiz speichern</button>
     </div>
   </div>
 
+  <!-- Rechner & Tools Modal (Scheiben-Rechner + 1RM) -->
+  <div id="tools-modal" class="modal-backdrop" onclick="if(event.target===this) closeTools()">
+    <div class="modal">
+      <div class="between" style="margin-bottom:12px;">
+        <h2 style="color:var(--accent);">🧮 Rechner &amp; Tools</h2>
+        <button class="btn btn-sm btn-outline" onclick="closeTools()">✕</button>
+      </div>
+      <div style="margin-bottom:16px;">
+        <h3 style="margin-bottom:6px;">Scheiben-Rechner (20 kg Olympia-LH)</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="number" step="0.5" id="plate-target" placeholder="Zielgewicht in kg (z. B. 85)" style="flex:1;" />
+          <button class="btn btn-sm" onclick="calcPlates()">Rechnen</button>
+        </div>
+        <div id="plate-result" class="muted" style="font-size:0.85rem;"></div>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:14px;">
+        <h3 style="margin-bottom:6px;">1RM-Rechner (Maximalgewicht)</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input type="number" step="0.5" id="rm-weight" placeholder="Gewicht (kg)" />
+          <input type="number" id="rm-reps" placeholder="Wdh." />
+        </div>
+        <button class="btn btn-sm btn-block" onclick="calc1RM()">1RM berechnen</button>
+        <div id="rm-result" class="muted" style="font-size:0.88rem; margin-top:8px; text-align:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
     <div class="modal">
       <div class="between" style="margin-bottom:12px;">
@@ -497,6 +592,9 @@
         <button class="btn btn-sm btn-outline" onclick="closeSettings()">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
+        <label class="muted" style="font-size:0.8rem;">Wochenziel (Einheiten pro Woche):
+          <input type="number" min="1" max="14" id="goal-input" style="margin-top:4px;" onchange="setWeeklyGoal(this.value)" />
+        </label>
         <button class="btn btn-block" onclick="exportData()">📤 Backup exportieren (JSON)</button>
         <label class="btn btn-outline btn-block" style="cursor:pointer;">
           📥 Backup importieren (JSON)
@@ -537,7 +635,7 @@
   } catch (e) {}
 })();
 
-const STORAGE_KEY = 'iron_rcamo_data_v2';
+const STORAGE_KEY = 'iron_rcamo_data_v3';
 
 const DEFAULT_EQUIPMENT = [
   'PH Fitness Fusion X Pro Rack (Kabelzug)',
@@ -551,139 +649,128 @@ const DEFAULT_EQUIPMENT = [
 ];
 
 const GROUP_TIPS = {
-  'Rücken': 'Rücken gerade halten, Schulterblätter am Umkehrpunkt bewusst zusammenziehen und kontrolliert nachlassen.',
-  'Brust': 'Schulterblätter fixiert auf der Bank bzw. stabil nach hinten ziehen, volle Dehnung ohne Schwung.',
-  'Schultern': 'Rumpf anspannen, kein Abfälschen aus der Hüfte und das Gewicht sauber über den Zielmuskel führen.',
-  'Bizeps': 'Ellbogen dicht am Körper fixieren und ohne Schwung aus dem unteren Rücken bis zur vollen Kontraktion beugen.',
-  'Trizeps': 'Ellbogen ruhig halten und die Arme am Ende jeder Wiederholung vollständig durchstrecken.',
-  'Beine': 'Knie stabil in Richtung der Fußspitzen führen, Core fest anspannen und sauber über die Ferse drücken.',
-  'Bauch': 'Lendenwirbelsäule stabil halten, kontrolliert ausatmen und den Bauch am höchsten Punkt kurz halten.',
-  'Cardio': 'Gleichmäßigen Rhythmus oder knackige Intervalle halten und auf saubere Atmung achten.'
-};
-
-const GROUP_SVGS = {
-  'Rücken': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="22" x2="100" y2="22"/><line x1="60" y1="22" x2="60" y2="48"/><path d="M28 50 L60 40 L92 50"/><line x1="60" y1="48" x2="60" y2="95"/><circle cx="60" cy="64" r="10"/></svg>`,
-  'Brust': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><line x1="15" y1="45" x2="105" y2="45"/><rect x="20" y="30" width="10" height="30" fill="#dfff00"/><rect x="90" y="30" width="10" height="30" fill="#dfff00"/><rect x="35" y="76" width="50" height="12" rx="3"/><line x1="45" y1="88" x2="45" y2="102"/><line x1="75" y1="88" x2="75" y2="102"/></svg>`,
-  'Schultern': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><circle cx="60" cy="30" r="10"/><path d="M25 60 L45 48 L75 48 L95 60"/><line x1="20" y1="54" x2="20" y2="70"/><line x1="100" y1="54" x2="100" y2="70"/><line x1="60" y1="48" x2="60" y2="96"/></svg>`,
-  'Bizeps': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M28 88 L46 88 C62 88 76 74 74 52 L60 52 L54 70 L32 68"/><rect x="64" y="36" width="14" height="14" rx="2" fill="#dfff00"/><line x1="26" y1="92" x2="88" y2="92"/></svg>`,
-  'Trizeps': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><line x1="60" y1="18" x2="60" y2="52"/><path d="M44 52 L60 52 L76 52"/><line x1="44" y1="52" x2="36" y2="88"/><line x1="76" y1="52" x2="84" y2="88"/><circle cx="60" cy="32" r="5" fill="#dfff00"/></svg>`,
-  'Beine': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><line x1="18" y1="28" x2="102" y2="28"/><rect x="22" y="16" width="8" height="24" fill="#dfff00"/><rect x="90" y="16" width="8" height="24" fill="#dfff00"/><circle cx="60" cy="40" r="8"/><path d="M60 48 L60 72 L42 98 M60 72 L78 98"/></svg>`,
-  'Bauch': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5"><rect x="38" y="24" width="44" height="72" rx="10"/><line x1="60" y1="24" x2="60" y2="96"/><line x1="38" y1="48" x2="82" y2="48"/><line x1="38" y1="72" x2="82" y2="72"/></svg>`,
-  'Cardio': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><line x1="60" y1="14" x2="60" y2="30"/><rect x="40" y="30" width="40" height="68" rx="10"/><line x1="40" y1="46" x2="80" y2="46"/><line x1="40" y1="84" x2="80" y2="84"/></svg>`
+  'Rücken': 'Rücken gerade halten, Brust stolz raus. Zug aus den Ellbogen und Schulterblättern einleiten, am untersten/hintersten Punkt kurz halten und langsam wieder in die Dehnung gehen.',
+  'Brust': 'Schulterblätter auf der Bank fixieren und leicht zusammenziehen. Das Gewicht kontrolliert bis zur Dehnung absenken und ohne Schwung aus der Brust wieder nach oben bzw. zusammen drücken.',
+  'Schultern': 'Rumpf fest anspannen, kein Hohlkreuz bilden. Gewicht sauber über den Schultermuskel führen und am höchsten Punkt kurz stabilisieren.',
+  'Bizeps': 'Ellbogen dicht am Oberkörper fixieren. Handgelenke gerade lassen, ohne Schwung aus dem Rücken beugen und langsam wieder absenken.',
+  'Trizeps': 'Ellbogen ruhig in Position halten. Nur den Unterarm bewegen und am Ende jeder Wiederholung den Trizeps bewusst voll durchstrecken.',
+  'Beine': 'Core fest anspannen, Knie stabil in Richtung der Fußspitzen führen. Kontrolliert tief gehen und kraftvoll über die Ferse/den ganzen Fuß nach oben drücken.',
+  'Bauch': 'Lendenwirbelsäule stabil halten, bei der Anspannung ausatmen und den Bauch am Umkehrpunkt bewusst eine Sekunde fest kontrahieren.',
+  'Cardio': 'Auf saubere Grundhaltung, flüssige Atmung und gleichmäßigen Rhythmus achten. In den Pausen aktiv durchatmen.'
 };
 
 const DEFAULT_EXERCISES = [
   // --- RÜCKEN (17) ---
-  { id: 'lat_front', name: 'Latzug vor den Kopf (zur Brust)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'lat_behind', name: 'Latzug hinter den Kopf', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'lat_close', name: 'Latzug enger Parallelgriff', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'lat_under', name: 'Latzug Untergriff (Supiniert)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'lat_1arm', name: 'Latzug einarmig am Kabelzug', group: 'Rücken', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'straight_arm', name: 'Überzüge am Kabelzug (Straight-Arm Pulldown)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'row_wide', name: 'Rudern breit am Kabelzug', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'row_close', name: 'Rudern eng am Kabelzug', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
-  { id: 'row_1arm_cable', name: 'Kabelrudern einarmig', group: 'Rücken', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'bb_row', name: 'Langhantel-Rudern vorgebeugt', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'pendlay', name: 'Pendlay Rows (Langhantel)', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'db_row', name: 'Kurzhantel-Rudern einarmig', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'chest_sup_row', name: 'Kurzhantel-Rudern brustgestützt (Schrägbank)', group: 'Rücken', equip: 'Hantelbank', type: 'reps' },
-  { id: 'deadlift', name: 'Kreuzheben klassisch', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'shrugs_db', name: 'Shrugs mit Kurzhanteln', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'shrugs_bb', name: 'Shrugs mit Langhantel', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'pullup', name: 'Klimmzüge (Rack)', group: 'Rücken', equip: 'Eigengewicht', type: 'reps' },
+  { id: 'lat_front', name: 'Latzug vor den Kopf (zur Brust)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps', desc: 'Stange etwas breiter als schulterbreit greifen, Oberkörper leicht zurücklehnen. Stange kontrolliert bis zur oberen Brust ziehen, Schulterblätter zusammenpressen und langsam nach oben in die volle Dehnung führen.' },
+  { id: 'lat_behind', name: 'Latzug hinter den Kopf', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps', desc: 'Breit greifen, aufrecht sitzen und den Kopf leicht nach vorne neigen. Stange kontrolliert in den Nacken ziehen – nur so tief, wie es sich für die Schultern angenehm anfühlt. Ohne Schwung.' },
+  { id: 'lat_close', name: 'Latzug enger Parallelgriff', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps', desc: 'Engen Griff nutzen, Brust leicht anheben. Ellbogen nah am Körper nach unten Richtung Hüfte ziehen und den Latissimus unten kurz stark anspannen.' },
+  { id: 'lat_under', name: 'Latzug Untergriff (Supiniert)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps', desc: 'Schulterbreit im Untergriff greifen. Die Stange eng am Körper zur Brust ziehen, Ellbogen zeigen dabei gerade nach unten.' },
+  { id: 'lat_1arm', name: 'Latzug einarmig am Kabelzug', group: 'Rücken', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Kabel oben einhängen, leicht schräg oder kniend positionieren. Den Griff einarmig nah an der Seite nach unten ziehen und den Lat voll ausbelasten.' },
+  { id: 'straight_arm', name: 'Überzüge am Kabelzug (Straight-Arm Pulldown)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps', desc: 'Mit fast gestreckten Armen und leicht gebeugtem Oberkörper die Stange/das Seil in einem Bogen bis an die Oberschenkel ziehen.' },
+  { id: 'row_wide', name: 'Rudern breit am Kabelzug', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps', desc: 'Breite Stange greifen, Rücken gerade halten. Stange auf Höhe der unteren Brust ziehen, Ellbogen gehen nach außen – ideal für den oberen Rücken.' },
+  { id: 'row_close', name: 'Rudern eng am Kabelzug', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps', desc: 'Engen Parallelgriff nutzen, Oberkörper stabil halten. Griff bis an den Bauchnabel ziehen, Schulterblätter fest zusammenführen.' },
+  { id: 'row_1arm_cable', name: 'Kabelrudern einarmig', group: 'Rücken', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Stabil stehen oder sitzen, den Rumpf nicht verdrehen. Griff kontrolliert an der Taille vorbeiziehen.' },
+  { id: 'bb_row', name: 'Langhantel-Rudern vorgebeugt', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Oberkörper ca. 45° nach vorne neigen, Rücken strikt gerade. Stange explosiv zum unteren Bauch ziehen und kontrolliert absenken.' },
+  { id: 'pendlay', name: 'Pendlay Rows (Langhantel)', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Oberkörper fast parallel zum Boden. Jede Wiederholung startet ruhend vom Boden und wird explosiv zur unteren Brust gezogen.' },
+  { id: 'db_row', name: 'Kurzhantel-Rudern einarmig', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps', desc: 'Mit einer Hand und einem Knie auf der Bank abstützen. Kurzhantel bogenförmig Richtung Hüfte ziehen, Rücken bleibt gerade.' },
+  { id: 'chest_sup_row', name: 'Kurzhantel-Rudern brustgestützt (Schrägbank)', group: 'Rücken', equip: 'Hantelbank', type: 'reps', desc: 'Mit der Brust auf die schräge Bank legen. Dadurch kein Schwung aus dem unteren Rücken – sauber nach oben rudern.' },
+  { id: 'deadlift', name: 'Kreuzheben klassisch', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Stange nah an den Schienbeinen, Rücken neutral und fest. Aus Beinen und Hüfte gleichzeitig aufrichten, oben Po anspannen.' },
+  { id: 'shrugs_db', name: 'Shrugs mit Kurzhanteln', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps', desc: 'Kurzhanteln seitlich halten, Schultern gerade nach oben zu den Ohren ziehen (nicht kreisen), kurz halten und langsam senken.' },
+  { id: 'shrugs_bb', name: 'Shrugs mit Langhantel', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Langhantel vor den Oberschenkeln greifen, gerade nach oben zucken, kurz halten und kontrolliert ablassen.' },
+  { id: 'pullup', name: 'Klimmzüge (Rack)', group: 'Rücken', equip: 'Eigengewicht', type: 'reps', desc: 'Etwas breiter als schulterbreit greifen. Aus dem Dead-Hang die Brust zur Stange ziehen, kontrolliert wieder absenken.' },
 
   // --- BRUST (14) ---
-  { id: 'bench', name: 'Bankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'incline_bb', name: 'Schrägbankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'decline_bb', name: 'Negativ-Bankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'db_bench', name: 'Bankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'incline_db', name: 'Schrägbankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'db_fly', name: 'Fliegende mit Kurzhanteln (Flachbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'db_fly_inc', name: 'Fliegende mit Kurzhanteln (Schrägbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'cable_cross', name: 'Cable Crossovers (von oben)', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'cable_cross_low', name: 'Cable Crossovers (von unten)', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'cable_press', name: 'Brustpresse am Kabelzug', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'pullover', name: 'Überzüge mit Kurzhantel', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'dips_chest', name: 'Brust-Dips', group: 'Brust', equip: 'Eigengewicht', type: 'reps' },
-  { id: 'pushup', name: 'Liegestütze klassisch', group: 'Brust', equip: 'Eigengewicht', type: 'reps' },
-  { id: 'pushup_wide', name: 'Liegestütze breit', group: 'Brust', equip: 'Eigengewicht', type: 'reps' },
+  { id: 'bench', name: 'Bankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Schulterblätter fest in die Bank ziehen, leichtes Hohlkreuz, Füße fest am Boden. Stange kontrolliert auf untere Brust senken und explosiv hochdrücken.' },
+  { id: 'incline_bb', name: 'Schrägbankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Bank auf ca. 30–45° einstellen. Stange zur oberen Brust (knapp unter dem Schlüsselbein) absenken und gerade nach oben drücken.' },
+  { id: 'decline_bb', name: 'Negativ-Bankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Bank leicht negativ stellen, Beine fixieren. Stange auf die untere Brust führen und kontrolliert auspressen.' },
+  { id: 'db_bench', name: 'Bankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Kurzhanteln auf Brusthöhe kontrolliert tief absenken für maximale Dehnung, dann leicht bogenförmig nach oben zusammenführen.' },
+  { id: 'incline_db', name: 'Schrägbankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Bank auf 30° stellen. Kurzhanteln kontrolliert neben die obere Brust absenken und sauber nach oben drücken.' },
+  { id: 'db_fly', name: 'Fliegende mit Kurzhanteln (Flachbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Ellbogen leicht gebeugt fixieren. Arme seitlich weit öffnen, bis eine klare Dehnung in der Brust spürbar ist, dann die Hanteln wie bei einer Umarmung hochführen.' },
+  { id: 'db_fly_inc', name: 'Fliegende mit Kurzhanteln (Schrägbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Wie flache Fliegende auf ca. 30° Schrägbank – betont die obere Brustfasern mit sauberer Dehnung.' },
+  { id: 'cable_cross', name: 'Cable Crossovers (von oben)', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Kabelzüge ganz oben einhängen, Schritt nach vorne. Griffe mit leicht gebeugten Ellbogen vor der Hüfte/unteren Brust zusammenführen.' },
+  { id: 'cable_cross_low', name: 'Cable Crossovers (von unten)', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Kabelzüge ganz unten einhängen. Arme von unten nach oben vor dem Brustbein zusammenführen – stark für die obere Brust.' },
+  { id: 'cable_press', name: 'Brustpresse am Kabelzug', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Ausfallschritt für stabilen Stand, Griffe auf Brusthöhe gerade nach vorne drücken und kurz halten.' },
+  { id: 'pullover', name: 'Überzüge mit Kurzhantel', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Eine Kurzhantel mit beiden Händen über der Brust halten. Mit leicht gebeugten Ellbogen kontrolliert hinter den Kopf absenken und zurückziehen.' },
+  { id: 'dips_chest', name: 'Brust-Dips', group: 'Brust', equip: 'Eigengewicht', type: 'reps', desc: 'Oberkörper leicht nach vorne lehnen, Ellbogen leicht nach außen. Tief absenken und kraftvoll wieder hochdrücken.' },
+  { id: 'pushup', name: 'Liegestütze klassisch', group: 'Brust', equip: 'Eigengewicht', type: 'reps', desc: 'Körper bildet eine gerade Linie. Brust bis kurz über den Boden senken und sauber wieder hochdrücken.' },
+  { id: 'pushup_wide', name: 'Liegestütze breit', group: 'Brust', equip: 'Eigengewicht', type: 'reps', desc: 'Hände deutlich weiter als schulterbreit setzen, um die Brust stärker zu isolieren.' },
 
   // --- SCHULTERN (13) ---
-  { id: 'ohp', name: 'Schulterdrücken stehend (Langhantel)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'ohp_db', name: 'Schulterdrücken sitzend (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'arnold', name: 'Arnold Press', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'lat_raise_db', name: 'Seitheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'cable_lat', name: 'Seitheben am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'front_raise_db', name: 'Frontheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'cable_front', name: 'Frontheben am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'face_pull', name: 'Face Pulls am Kabelzug (Seil)', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'rev_fly_cable', name: 'Reverse Flys am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'bent_lat', name: 'Vorgebeugtes Seitheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'upright_bb', name: 'Aufrechtes Rudern (Langhantel)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'upright_cable', name: 'Aufrechtes Rudern am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'landmine_press', name: 'Landmine Press (Schulter)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'ohp', name: 'Schulterdrücken stehend (Langhantel)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Po und Bauch fest anspannen. Stange vom Schlüsselbein gerade nach oben drücken, Kopf oben leicht nach vorne durchschieben.' },
+  { id: 'ohp_db', name: 'Schulterdrücken sitzend (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps', desc: 'Bank auf ca. 80° stellen. Kurzhanteln von Ohrhöhe kontrolliert über den Kopf drücken, ohne die Hanteln aneinanderzuschlagen.' },
+  { id: 'arnold', name: 'Arnold Press', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps', desc: 'Unten zeigen die Handflächen zu dir. Beim Hochdrücken drehst du die Hände um 180°, sodass sie oben nach vorne zeigen.' },
+  { id: 'lat_raise_db', name: 'Seitheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps', desc: 'Oberkörper minimal vorlehnen. Arme mit leicht gebeugten Ellbogen seitlich bis Schulterhöhe anheben, nicht höher als die Schulter.' },
+  { id: 'cable_lat', name: 'Seitheben am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Kabel ganz unten, seitlich daneben stellen. Konstanter Widerstand über die gesamte Bewegung – ideal für die seitliche Schulter.' },
+  { id: 'front_raise_db', name: 'Frontheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps', desc: 'Kurzhanteln abwechselnd oder gleichzeitig gerade nach vorne bis Schulterhöhe heben, ohne Schwung.' },
+  { id: 'cable_front', name: 'Frontheben am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Mit dem Rücken zum tief eingestellten Kabelzug stehen und den Griff gerade nach vorne bis Augenhöhe heben.' },
+  { id: 'face_pull', name: 'Face Pulls am Kabelzug (Seil)', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Kabel auf Gesichtshöhe. Das Seil Richtung Stirn/Ohren ziehen, dabei die Hände nach außen drehen – super für hintere Schulter & Gesundheit.' },
+  { id: 'rev_fly_cable', name: 'Reverse Flys am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Überkreuzt die Kabel auf Schulterhöhe greifen und die Arme gestreckt nach hinten öffnen.' },
+  { id: 'bent_lat', name: 'Vorgebeugtes Seitheben (Kurzhanteln)', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps', desc: 'Oberkörper weit vorbeugen, Rücken gerade. Kurzhanteln seitlich anheben und die hintere Schulter gezielt anspannen.' },
+  { id: 'upright_bb', name: 'Aufrechtes Rudern (Langhantel)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Langhantel schulterbreit greifen, Ellbogen führen die Bewegung eng am Körper bis auf Brust-/Schulterhöhe hoch.' },
+  { id: 'upright_cable', name: 'Aufrechtes Rudern am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Mit Seil oder gerader Stange von unten hochziehen – gleichmäßige Spannung auf Schulter und Nacken.' },
+  { id: 'landmine_press', name: 'Landmine Press (Schulter)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Ein Ende der Langhantel fixieren, das andere schräg nach oben und vorne drücken – sehr schulterfreundlich.' },
 
   // --- BIZEPS (11) ---
-  { id: 'cable_curl', name: 'Bizepscurls am Kabelzug (Stange/SZ)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'cable_hammer', name: 'Hammercurls am Kabelzug (Seil)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'cable_curl_1', name: 'Kabelcurls einarmig', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'cable_overhead', name: 'Überkopf-Kabelcurls (Doppel-Bizeps)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'bb_curl', name: 'Langhantel-Curls', group: 'Bizeps', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'db_curl', name: 'Kurzhantel-Curls stehend', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'hammer_db', name: 'Hammercurls (Kurzhanteln)', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'incline_curl', name: 'Schrägbank-Curls (Kurzhanteln)', group: 'Bizeps', equip: 'Hantelbank', type: 'reps' },
-  { id: 'conc_curl', name: 'Konzentrationscurls', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'spider_curl', name: 'Spider Curls (Hantelbank)', group: 'Bizeps', equip: 'Hantelbank', type: 'reps' },
-  { id: 'rev_curl_cable', name: 'Reverse Curls am Kabelzug', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'cable_curl', name: 'Bizepscurls am Kabelzug (Stange/SZ)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Ellbogen dicht am Körper lassen. Stange kontrolliert hochziehen, oben kurz stark anspannen und langsam ablassen.' },
+  { id: 'cable_hammer', name: 'Hammercurls am Kabelzug (Seil)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Seil im neutralen Griff (Daumen oben) fassen. Ziehen, ohne die Ellbogen nach vorne wandern zu lassen.' },
+  { id: 'cable_curl_1', name: 'Kabelcurls einarmig', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Konzentrierter Curl für jede Seite einzeln, um Kraftunterschiede sauber auszugleichen.' },
+  { id: 'cable_overhead', name: 'Überkopf-Kabelcurls (Doppel-Bizeps)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Zwischen zwei hohen Kabelzügen stehen, Arme seitlich oben und die Fäuste Richtung Schläfen curlen.' },
+  { id: 'bb_curl', name: 'Langhantel-Curls', group: 'Bizeps', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Schulterbreit greifen, aufrecht stehen. Stange sauber bis zur oberen Brust führen, ohne aus der Hüfte zu schwingen.' },
+  { id: 'db_curl', name: 'Kurzhantel-Curls stehend', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps', desc: 'Beim Hochbeugen den kleinen Finger leicht nach außen drehen (Supination) für maximale Bizeps-Kontraktion.' },
+  { id: 'hammer_db', name: 'Hammercurls (Kurzhanteln)', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps', desc: 'Daumen zeigen die ganze Zeit nach oben. Trifft besonders den Brachialis und die Unterarme.' },
+  { id: 'incline_curl', name: 'Schrägbank-Curls (Kurzhanteln)', group: 'Bizeps', equip: 'Hantelbank', type: 'reps', desc: 'Auf eine 45°-Bank legen. Die Arme hängen hinter dem Körper – extreme Dehnung für den langen Bizepskopf.' },
+  { id: 'conc_curl', name: 'Konzentrationscurls', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps', desc: 'Sitzend den Ellbogen an der Innenseite des Oberschenkels abstützen und die Hantel absolut ruhig curlen.' },
+  { id: 'spider_curl', name: 'Spider Curls (Hantelbank)', group: 'Bizeps', equip: 'Hantelbank', type: 'reps', desc: 'Bauch/Brust auf die schräge Bank legen, Arme hängen senkrecht nach unten und sauber hochcurlen.' },
+  { id: 'rev_curl_cable', name: 'Reverse Curls am Kabelzug', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Stange im Obergriff greifen und curlen – stärkt gezielt Unterarme und Brachioradialis.' },
 
   // --- TRIZEPS (10) ---
-  { id: 'tri_push', name: 'Trizepsdrücken am Kabelzug (Seil/Stange)', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'tri_push_rev', name: 'Trizepsdrücken Untergriff am Kabelzug', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'tri_overhead', name: 'Trizepsdrücken über Kopf (Seil)', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'tri_kick_cable', name: 'Trizeps-Kickbacks am Kabelzug', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'tri_kick_db', name: 'Kurzhantel-Kickbacks', group: 'Trizeps', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'skullcrusher', name: 'Stirndrücken / Skullcrushers', group: 'Trizeps', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'close_bench', name: 'Enges Bankdrücken (Langhantel)', group: 'Trizeps', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'french_press_db', name: 'Überkopf-Trizepsdrücken (Kurzhantel)', group: 'Trizeps', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'bench_dips', name: 'Bank-Dips', group: 'Trizeps', equip: 'Hantelbank', type: 'reps' },
-  { id: 'diamond_pushup', name: 'Diamant-Liegestütze', group: 'Trizeps', equip: 'Eigengewicht', type: 'reps' },
+  { id: 'tri_push', name: 'Trizepsdrücken am Kabelzug (Seil/Stange)', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Ellbogen fest an den Rippen halten. Griff nach unten drücken, bis die Arme voll gestreckt sind (Seil unten leicht auseinanderziehen).' },
+  { id: 'tri_push_rev', name: 'Trizepsdrücken Untergriff am Kabelzug', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Stange im Untergriff fassen und sauber nach unten drücken – betont den medialen Trizepskopf.' },
+  { id: 'tri_overhead', name: 'Trizepsdrücken über Kopf (Seil)', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Rücken zum Kabelzug, leicht vorgebeugt. Das Seil hinter dem Kopf nach vorne ausstrecken – enorme Dehnung!' },
+  { id: 'tri_kick_cable', name: 'Trizeps-Kickbacks am Kabelzug', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Oberkörper vorbeugen, Oberarm parallel zum Boden fixieren und den Unterarm sauber nach hinten strecken.' },
+  { id: 'tri_kick_db', name: 'Kurzhantel-Kickbacks', group: 'Trizeps', equip: 'Kurzhanteln', type: 'reps', desc: 'Auf der Bank abstützen, Oberarm bleibt waagerecht. Hantel nach hinten ausstrecken und oben 1 Sekunde halten.' },
+  { id: 'skullcrusher', name: 'Stirndrücken / Skullcrushers', group: 'Trizeps', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Auf der Flachbank liegend die Stange nur durch Beugen der Ellbogen kontrolliert Richtung Stirn senken und wieder strecken.' },
+  { id: 'close_bench', name: 'Enges Bankdrücken (Langhantel)', group: 'Trizeps', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Etwa schulterbreit greifen, Ellbogen bleiben eng am Körper. Ideal für maximales Gewicht auf dem Trizeps.' },
+  { id: 'french_press_db', name: 'Überkopf-Trizepsdrücken (Kurzhantel)', group: 'Trizeps', equip: 'Kurzhanteln', type: 'reps', desc: 'Kurzhantel beidhändig über dem Kopf halten, tief in den Nacken absenken und wieder nach oben strecken.' },
+  { id: 'bench_dips', name: 'Bank-Dips', group: 'Trizeps', equip: 'Hantelbank', type: 'reps', desc: 'Hände hinter dem Rücken auf der Bank abstützen, Po nah an der Bank absenken und aus dem Trizeps hochdrücken.' },
+  { id: 'diamond_pushup', name: 'Diamant-Liegestütze', group: 'Trizeps', equip: 'Eigengewicht', type: 'reps', desc: 'Daumen und Zeigefinger bilden unter der Brust ein Dreieck. Ellbogen eng führen.' },
 
   // --- BEINE (16) ---
-  { id: 'squat', name: 'Kniebeugen (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'front_squat', name: 'Frontkniebeugen (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'box_squat', name: 'Box Squats (Hantelbank)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'goblet', name: 'Goblet Squats', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'sumo_deadlift', name: 'Sumo-Kreuzheben', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'rdl', name: 'Rumänisches Kreuzheben (RDL)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'rdl_db', name: 'Rumänisches Kreuzheben (Kurzhanteln)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'good_morning', name: 'Good Mornings (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'lunges', name: 'Ausfallschritte mit Kurzhanteln', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'rev_lunges', name: 'Ausfallschritte rückwärts (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'bss', name: 'Bulgarische Kniebeugen (Split Squats)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'step_ups', name: 'Step-Ups auf die Hantelbank', group: 'Beine', equip: 'Hantelbank', type: 'reps' },
-  { id: 'hip_thrust', name: 'Hip Thrusts (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
-  { id: 'cable_pull_through', name: 'Cable Pull-Throughs', group: 'Beine', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'calf', name: 'Wadenheben stehend (Kurzhanteln)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
-  { id: 'calf_seated', name: 'Wadenheben sitzend (Hantelbank)', group: 'Beine', equip: 'Hantelbank', type: 'reps' },
+  { id: 'squat', name: 'Kniebeugen (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Stange sicher auf dem oberen Rücken ablegen, Füße ca. schulterbreit. Kontrolliert tief gehen, Brust bleibt oben, kraftvoll aufstehen.' },
+  { id: 'front_squat', name: 'Frontkniebeugen (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Stange vorne auf den vorderen Schultern ablegen, Ellbogen hoch. Hält den Oberkörper aufrecht und trifft stark den Quadrizeps.' },
+  { id: 'box_squat', name: 'Box Squats (Hantelbank)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Wie Kniebeuge, aber kurz kontrolliert auf die Hantelbank absetzen (ohne plumpsen) und explosiv wieder aufstehen.' },
+  { id: 'goblet', name: 'Goblet Squats', group: 'Beine', equip: 'Kurzhanteln', type: 'reps', desc: 'Eine schwere Kurzhantel dicht vor der Brust halten. Sehr saubere, tiefe Kniebeugen-Technik.' },
+  { id: 'sumo_deadlift', name: 'Sumo-Kreuzheben', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Sehr breiter Stand, Zehenspitzen leicht nach außen, Hände innen greifen. Betont Beininnenseite und Po stärker.' },
+  { id: 'rdl', name: 'Rumänisches Kreuzheben (RDL)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Knie nur minimal gebeugt, Hüfte weit nach hinten schieben. Stange dicht an den Oberschenkeln ablassen bis zur starken Dehnung in der Beinrückseite.' },
+  { id: 'rdl_db', name: 'Rumänisches Kreuzheben (Kurzhanteln)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps', desc: 'Gleiche Bewegung wie mit der Langhantel: gerader Rücken, Po nach hinten schieben und aus den Hamstrings aufrichten.' },
+  { id: 'good_morning', name: 'Good Mornings (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Stange auf dem Rücken, Knie leicht gebeugt. Oberkörper mit geradem Rücken weit vorbeugen und wieder aufrichten.' },
+  { id: 'lunges', name: 'Ausfallschritte mit Kurzhanteln', group: 'Beine', equip: 'Kurzhanteln', type: 'reps', desc: 'Großen Schritt nach vorne, hinteres Knie fast bis zum Boden absenken und über das vordere Bein wieder hochdrücken.' },
+  { id: 'rev_lunges', name: 'Ausfallschritte rückwärts (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Einen kontrollierten Schritt nach hinten machen – besonders knieschonend und stark für den Po.' },
+  { id: 'bss', name: 'Bulgarische Kniebeugen (Split Squats)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps', desc: 'Hinteren Fuß auf der Hantelbank ablegen, mit dem vorderen Bein tief beugen. Eine der härtesten und besten Beinübungen.' },
+  { id: 'step_ups', name: 'Step-Ups auf die Hantelbank', group: 'Beine', equip: 'Hantelbank', type: 'reps', desc: 'Einen Fuß fest auf die Bank stellen und rein aus diesem Bein (ohne Abdrücken vom Boden) nach oben steigen.' },
+  { id: 'hip_thrust', name: 'Hip Thrusts (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps', desc: 'Schulterblätter an der Bank anlehnen, Stange (mit Polster) auf der Hüfte. Hüfte kraftvoll nach oben strecken und Po fest anspannen.' },
+  { id: 'cable_pull_through', name: 'Cable Pull-Throughs', group: 'Beine', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Mit dem Rücken zum tiefen Kabelzug, Seil zwischen den Beinen durchgreifen. Hüfte nach hinten schieben und explosiv nach vorne strecken.' },
+  { id: 'calf', name: 'Wadenheben stehend (Kurzhanteln)', group: 'Beine', equip: 'Kurzhanteln', type: 'reps', desc: 'Langsam so hoch wie möglich auf die Zehenspitzen drücken, oben 1 Sekunde halten und tief absenken.' },
+  { id: 'calf_seated', name: 'Wadenheben sitzend (Hantelbank)', group: 'Beine', equip: 'Hantelbank', type: 'reps', desc: 'Hanteln auf die Knie legen und aus dem Sprunggelenk sauber hochdrücken.' },
 
   // --- BAUCH (8) ---
-  { id: 'cable_crunch', name: 'Kabel-Crunches', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'woodchopper', name: 'Woodchoppers am Kabelzug', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'pallof', name: 'Pallof Press am Kabelzug', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
-  { id: 'leg_raise_hang', name: 'Beinheben hängend (Rack)', group: 'Bauch', equip: 'Eigengewicht', type: 'reps' },
-  { id: 'russian_twist', name: 'Russian Twists', group: 'Bauch', equip: 'Eigengewicht', type: 'reps' },
-  { id: 'bicycle', name: 'Bicycle Crunches', group: 'Bauch', equip: 'Eigengewicht', type: 'reps' },
-  { id: 'plank', name: 'Plank', group: 'Bauch', equip: 'Eigengewicht', type: 'time' },
-  { id: 'side_plank', name: 'Seitstütz (Side Plank)', group: 'Bauch', equip: 'Eigengewicht', type: 'time' },
+  { id: 'cable_crunch', name: 'Kabel-Crunches', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Vor dem hohen Kabelzug knien, Seil seitlich am Kopf halten. Nur den Bauch einrollen (nicht die Hüfte bewegen) und ausatmen.' },
+  { id: 'woodchopper', name: 'Woodchoppers am Kabelzug', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Seitlich zum Kabelzug stehen. Griff diagonal von oben nach unten (oder umgekehrt) über den Körper ziehen – stark für seitliche Bauchmuskeln.' },
+  { id: 'pallof', name: 'Pallof Press am Kabelzug', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Seitlich stehen, Griff vor der Brust gerade nach vorne drücken und gegen den seitlichen Zug stabil halten.' },
+  { id: 'leg_raise_hang', name: 'Beinheben hängend (Rack)', group: 'Bauch', equip: 'Eigengewicht', type: 'reps', desc: 'An der Klimmzugstange hängen und die Beine kontrolliert ohne Schwung über Hüfthöhe anheben.' },
+  { id: 'russian_twist', name: 'Russian Twists', group: 'Bauch', equip: 'Eigengewicht', type: 'reps', desc: 'Sitzend leicht zurücklehnen, Füße anheben und den Oberkörper kontrolliert von links nach rechts drehen.' },
+  { id: 'bicycle', name: 'Bicycle Crunches', group: 'Bauch', equip: 'Eigengewicht', type: 'reps', desc: 'Rückenlage, abwechselnd rechten Ellbogen zum linken Knie führen und anderes Bein strecken.' },
+  { id: 'plank', name: 'Plank', group: 'Bauch', equip: 'Eigengewicht', type: 'time', desc: 'Auf Unterarmen und Zehenspitzen stützen. Bauch und Po fest anspannen, kein Durchhängen im unteren Rücken.' },
+  { id: 'side_plank', name: 'Seitstütz (Side Plank)', group: 'Bauch', equip: 'Eigengewicht', type: 'time', desc: 'Seitlich auf einem Unterarm abstützen, Hüfte hochhalten, Körper bildet eine gerade Linie.' },
 
   // --- BOXSACK / CARDIO (7) ---
-  { id: 'bag_free', name: 'Boxsack-Runden (Freies Boxen)', group: 'Cardio', equip: 'Boxsack', type: 'time' },
-  { id: 'bag_jc', name: 'Jab-Cross-Kombinationen', group: 'Cardio', equip: 'Boxsack', type: 'time' },
-  { id: 'bag_hooks', name: 'Haken & Uppercuts', group: 'Cardio', equip: 'Boxsack', type: 'time' },
-  { id: 'bag_hiit', name: 'Boxsack HIIT-Intervalle', group: 'Cardio', equip: 'Boxsack', type: 'time' },
-  { id: 'bag_speed', name: 'Speed-Kombos (30s Sprint)', group: 'Cardio', equip: 'Boxsack', type: 'time' },
-  { id: 'spin', name: 'Spinning Bike Einheit', group: 'Cardio', equip: 'Spinning Bike', type: 'time' },
-  { id: 'spin_hiit', name: 'Spinning Bike Intervalle', group: 'Cardio', equip: 'Spinning Bike', type: 'time' }
+  { id: 'bag_free', name: 'Boxsack-Runden (Freies Boxen)', group: 'Cardio', equip: 'Boxsack', type: 'time', desc: 'Lockere Beinarbeit, Deckung oben halten und variabel Jab, Cross, Haken kombinieren. Z. B. 3 Minuten Belastung, 1 Minute Pause.' },
+  { id: 'bag_jc', name: 'Jab-Cross-Kombinationen', group: 'Cardio', equip: 'Boxsack', type: 'time', desc: 'Schnelle 1–2 Kombinationen (Führhand + Schlaghand) mit sauberer Hüftdrehung und sofortigem Zurückziehen in die Deckung.' },
+  { id: 'bag_hooks', name: 'Haken & Uppercuts', group: 'Cardio', equip: 'Boxsack', type: 'time', desc: 'Nah am Sack stehen, kraftvolle Seitwärts- und Aufwärtshaken aus der Körperrotation schlagen.' },
+  { id: 'bag_hiit', name: 'Boxsack HIIT-Intervalle', group: 'Cardio', equip: 'Boxsack', type: 'time', desc: 'Z. B. 20 Sekunden volles Tempo ohne Pause, dann 40 Sekunden leichtes Tänzeln – brennt ordentlich!' },
+  { id: 'bag_speed', name: 'Speed-Kombos (30s Sprint)', group: 'Cardio', equip: 'Boxsack', type: 'time', desc: '30 Sekunden durchgehend sehr schnelle, kurze Schläge auf Brust-/Kopfhöhe abfeuern.' },
+  { id: 'spin', name: 'Spinning Bike Einheit', group: 'Cardio', equip: 'Spinning Bike', type: 'time', desc: 'Gleichmäßiges Ausdauertraining bei mittlerer Trittfrequenz und leichtem bis mittlerem Widerstand.' },
+  { id: 'spin_hiit', name: 'Spinning Bike Intervalle', group: 'Cardio', equip: 'Spinning Bike', type: 'time', desc: 'Abwechselnd 30 Sekunden harter Sprint im hohen Widerstand und 60 Sekunden lockeres Ausfahren.' }
 ];
 
 const DEFAULT_PLANS = [
@@ -700,17 +787,27 @@ let restInterval = null;
 let restSecondsLeft = 90;
 let calDate = new Date();
 let lastDiceWorkout = null;
+let currentModalExId = null;
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (!parsed.notes) parsed.notes = {};
+      if (!parsed.bodyweight) parsed.bodyweight = [];
+      if (!parsed.weeklyGoal) parsed.weeklyGoal = 4;
+      return parsed;
+    }
   } catch (e) {}
   return {
     equipment: DEFAULT_EQUIPMENT,
     exercises: DEFAULT_EXERCISES,
     plans: DEFAULT_PLANS,
-    history: []
+    history: [],
+    notes: {},
+    bodyweight: [],
+    weeklyGoal: 4
   };
 }
 
@@ -747,6 +844,51 @@ function updateLiveVolume() {
   }
 }
 
+function getLastPerformance(exId) {
+  for (const w of state.history) {
+    const found = (w.exercises || []).find(e => e.id === exId);
+    if (found) {
+      const doneSets = (found.sets || []).filter(s => s.done && (s.w || s.r));
+      if (doneSets.length) {
+        const best = doneSets.reduce((a, b) => ((parseFloat(b.w) || 0) > (parseFloat(a.w) || 0) ? b : a), doneSets[0]);
+        return `${best.w || 0} kg × ${best.r || 0} (${w.date.slice(0, 10)})`;
+      }
+    }
+  }
+  return null;
+}
+
+function calcPRs() {
+  const map = {};
+  state.history.forEach(w => {
+    (w.exercises || []).forEach(ex => {
+      if (ex.type === 'time') return;
+      (ex.sets || []).forEach(st => {
+        if (!st.done) return;
+        const kg = parseFloat(String(st.w || '0').replace(',', '.')) || 0;
+        const r = parseFloat(String(st.r || '0').replace(',', '.')) || 0;
+        if (kg <= 0) return;
+        if (!map[ex.id] || kg > map[ex.id].kg) {
+          map[ex.id] = { name: ex.name, kg, r, date: w.date.slice(0, 10) };
+        }
+      });
+    });
+  });
+  return Object.values(map).sort((a, b) => b.kg - a.kg).slice(0, 6);
+}
+
+function calcStreakWeeks() {
+  if (!state.history.length) return 0;
+  const weeks = new Set();
+  state.history.forEach(w => {
+    const d = new Date(w.date);
+    const jan1 = new Date(d.getFullYear(), 0, 1);
+    const wk = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+    weeks.add(`${d.getFullYear()}-${wk}`);
+  });
+  return weeks.size;
+}
+
 function showView(id, btn) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + id).classList.add('active');
@@ -769,37 +911,55 @@ function getExercise(id) {
   return state.exercises.find(e => e.id === id);
 }
 
-// ---------- ÜBUNGS-BILD / VORSCHAU MODAL ----------
+// ---------- ÜBUNGS-BESCHREIBUNG & NOTIZEN MODAL ----------
 function openExModal(id) {
   const ex = getExercise(id);
   if (!ex) return;
+  currentModalExId = id;
   document.getElementById('ex-modal-title').textContent = ex.name;
   document.getElementById('ex-modal-group').textContent = ex.group;
   document.getElementById('ex-modal-equip').textContent = ex.equip;
   document.getElementById('ex-modal-desc').textContent = ex.desc || GROUP_TIPS[ex.group] || 'Kontrolliert und sauber ausführen.';
-  const imgPath = ex.img || `img/${ex.id}.jpg`;
-  document.getElementById('ex-modal-path').textContent = imgPath;
-
-  const wrap = document.getElementById('ex-modal-img-wrap');
-  wrap.innerHTML = `<img src="${imgPath}" alt="${ex.name}" onerror="this.parentElement.innerHTML = '${(GROUP_SVGS[ex.group] || GROUP_SVGS['Brust']).replace(/'/g, "\\'")}' + '<div class=\\'muted\\' style=\\'font-size:0.74rem; margin-top:6px;\\'>Noch kein Foto hinterlegt</div>';" />`;
+  document.getElementById('ex-modal-note').value = (state.notes && state.notes[id]) || '';
   document.getElementById('ex-modal').classList.add('open');
+}
+
+function saveExNote() {
+  if (!currentModalExId) return;
+  if (!state.notes) state.notes = {};
+  state.notes[currentModalExId] = document.getElementById('ex-modal-note').value.trim();
+  saveState();
+  closeExModal();
+  if (activeWorkout) renderWorkoutView();
 }
 
 function closeExModal() {
   document.getElementById('ex-modal').classList.remove('open');
 }
 
+// ---------- DASHBOARD ----------
 function renderDashboard() {
   document.getElementById('ex-count-label').textContent = `${state.exercises.length} Übungen • Fusion X Pro Rack • Latzug-Turm • Olympia-LH • Boxsack`;
   document.getElementById('stat-total').textContent = state.history.length;
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-  document.getElementById('stat-week').textContent = state.history.filter(w => new Date(w.date) >= weekAgo).length;
+  const weekCount = state.history.filter(w => new Date(w.date) >= weekAgo).length;
+  document.getElementById('stat-week').textContent = weekCount;
   const totalSets = state.history.reduce((sum, w) => sum + w.exercises.reduce((s, e) => s + e.sets.filter(x => x.done).length, 0), 0);
   document.getElementById('stat-sets').textContent = totalSets;
 
   const totalVolume = state.history.reduce((sum, w) => sum + (typeof w.volume === 'number' ? w.volume : calcWorkoutVolume(w)), 0);
   document.getElementById('stat-volume').textContent = formatVolume(totalVolume);
+
+  const goal = state.weeklyGoal || 4;
+  document.getElementById('week-goal-text').textContent = `${weekCount} / ${goal}`;
+  document.getElementById('week-progress').style.width = `${Math.min(100, Math.round((weekCount / goal) * 100))}%`;
+  document.getElementById('streak-text').textContent = `🔥 ${calcStreakWeeks()} aktive Wochen`;
+
+  const prs = calcPRs();
+  document.getElementById('pr-list').innerHTML = prs.length
+    ? prs.map(p => `<div class="between" style="padding:6px 0; border-bottom:1px solid var(--border);"><span><strong>${p.name}</strong></span><span class="chip accent">${p.kg} kg × ${p.r}</span></div>`).join('')
+    : '<p class="muted">Noch keine Rekorde gespeichert.</p>';
 
   const box = document.getElementById('dashboard-plans');
   box.innerHTML = state.plans.map(p => `
@@ -808,8 +968,30 @@ function renderDashboard() {
       <span class="muted" style="font-size:0.75rem;">${p.exIds.length} Übungen</span>
     </button>
   `).join('');
+
+  renderBodyweight();
 }
 
+function addBodyweight() {
+  const val = parseFloat(String(document.getElementById('bw-input').value || '').replace(',', '.'));
+  if (!val || val <= 20) return;
+  if (!state.bodyweight) state.bodyweight = [];
+  state.bodyweight.unshift({ date: new Date().toISOString().slice(0, 10), kg: val });
+  state.bodyweight = state.bodyweight.slice(0, 30);
+  saveState();
+  document.getElementById('bw-input').value = '';
+  renderBodyweight();
+}
+
+function renderBodyweight() {
+  const list = state.bodyweight || [];
+  document.getElementById('bw-latest').textContent = list.length ? `${list[0].kg.toLocaleString('de-DE')} kg` : '— kg';
+  document.getElementById('bw-history').textContent = list.length
+    ? 'Letzte Einträge: ' + list.slice(0, 5).map(e => `${e.date.slice(5)} (${e.kg} kg)`).join(' • ')
+    : 'Trage gelegentlich dein Gewicht ein, um deinen Verlauf zu sehen.';
+}
+
+// ---------- WÜRFELN ----------
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -860,6 +1042,7 @@ function rollWorkout() {
 function startDiceWorkout() { if (lastDiceWorkout) beginWorkout(lastDiceWorkout.name, lastDiceWorkout.exIds); }
 function rollAndGo() { showView('dashboard'); rollWorkout(); }
 
+// ---------- LIVE TRAINING ----------
 function startPlan(planId) {
   const plan = state.plans.find(p => p.id === planId);
   if (plan) beginWorkout(plan.name, plan.exIds);
@@ -913,34 +1096,54 @@ function renderWorkoutView() {
   emptyArea.style.display = 'none';
   document.getElementById('live-plan-name').textContent = activeWorkout.name;
   updateLiveVolume();
-  document.getElementById('live-exercises').innerHTML = activeWorkout.exercises.map((ex, ei) => `
-    <div class="card">
-      <div class="between" style="margin-bottom:8px;">
-        <div class="row" style="gap:6px; align-items:center;">
-          <h3 style="margin:0;">${ex.name}</h3>
-          <button class="btn btn-sm btn-outline" style="padding:3px 7px;" onclick="openExModal('${ex.id}')" title="Bild & Anleitung">ℹ️</button>
+  document.getElementById('live-exercises').innerHTML = activeWorkout.exercises.map((ex, ei) => {
+    const last = getLastPerformance(ex.id);
+    const note = state.notes && state.notes[ex.id];
+    return `
+      <div class="card">
+        <div class="between" style="margin-bottom:6px;">
+          <div class="row" style="gap:6px; align-items:center;">
+            <h3 style="margin:0;">${ex.name}</h3>
+            <button class="btn btn-xs btn-outline" onclick="openExModal('${ex.id}')" title="Anleitung & Notiz">ℹ️</button>
+          </div>
+          <div class="row" style="gap:4px;">
+            <button class="btn btn-xs btn-outline" onclick="addSet(${ei})">+ Satz</button>
+            <button class="btn btn-xs btn-danger" onclick="removeExercise(${ei})" title="Übung entfernen">✕</button>
+          </div>
         </div>
-        <button class="btn btn-sm btn-outline" onclick="addSet(${ei})">+ Satz</button>
-      </div>
-      <div class="set-row muted" style="font-size:0.72rem;">
-        <div>#</div><div>${ex.type === 'time' ? 'Runde' : 'kg'}</div><div>${ex.type === 'time' ? 'Zeit' : 'Wdh.'}</div><div>OK</div>
-      </div>
-      ${ex.sets.map((st, si) => `
-        <div class="set-row ${st.done ? 'set-done' : ''}">
-          <div class="set-num">${si+1}</div>
-          <input type="text" placeholder="${ex.type === 'time' ? 'R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value; updateLiveVolume();" />
-          <input type="text" placeholder="${ex.type === 'time' ? '180s' : '10'}" value="${st.r}" oninput="activeWorkout.exercises[${ei}].sets[${si}].r=this.value; updateLiveVolume();" />
-          <button class="check-btn ${st.done ? 'done' : ''}" onclick="toggleSet(${ei},${si})">✓</button>
+        ${last ? `<div class="last-hint">Letztes Mal: <strong>${last}</strong></div>` : ''}
+        ${note ? `<div class="muted" style="font-size:0.74rem; margin-bottom:6px;">📝 ${note}</div>` : ''}
+        <div class="set-row muted" style="font-size:0.7rem;">
+          <div>#</div><div>${ex.type === 'time' ? 'Runde' : 'kg'}</div><div>${ex.type === 'time' ? 'Zeit' : 'Wdh.'}</div><div>OK</div><div></div>
         </div>
-      `).join('')}
-    </div>
-  `).join('');
+        ${ex.sets.map((st, si) => `
+          <div class="set-row ${st.done ? 'set-done' : ''}">
+            <div class="set-num">${si+1}</div>
+            <input type="text" placeholder="${ex.type === 'time' ? 'R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value; updateLiveVolume();" />
+            <input type="text" placeholder="${ex.type === 'time' ? '180s' : '10'}" value="${st.r}" oninput="activeWorkout.exercises[${ei}].sets[${si}].r=this.value; updateLiveVolume();" />
+            <button class="check-btn ${st.done ? 'done' : ''}" onclick="toggleSet(${ei},${si})">✓</button>
+            <button class="del-set-btn" onclick="removeSet(${ei},${si})" title="Satz löschen">✕</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
   document.getElementById('add-ex-select').innerHTML = state.exercises.map(e => `<option value="${e.id}">${e.name} (${e.group})</option>`).join('');
 }
 
 function addSet(ei) {
   const prev = activeWorkout.exercises[ei].sets.slice(-1)[0] || { w: '', r: '10' };
   activeWorkout.exercises[ei].sets.push({ w: prev.w, r: prev.r, done: false });
+  renderWorkoutView();
+}
+
+function removeSet(ei, si) {
+  activeWorkout.exercises[ei].sets.splice(si, 1);
+  renderWorkoutView();
+}
+
+function removeExercise(ei) {
+  activeWorkout.exercises.splice(ei, 1);
   renderWorkoutView();
 }
 
@@ -978,13 +1181,14 @@ function finishWorkout() {
 }
 
 function cancelWorkout() {
-  if (!confirm('Laufendes Training wirklich abbrechen?')) return;
+  if (!confirm('Laufendes Training wirklich löschen? Es wird nicht gespeichert.')) return;
   activeWorkout = null;
   clearInterval(elapsedInterval);
   stopRest();
   renderWorkoutView();
 }
 
+// ---------- PAUSENTIMER ----------
 function startRest(sec) {
   clearInterval(restInterval);
   restSecondsLeft = sec;
@@ -1008,6 +1212,7 @@ function playBeep() {
   } catch (e) {}
 }
 
+// ---------- KALENDER ----------
 function changeMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
 function renderCalendar() {
   const y = calDate.getFullYear(), m = calDate.getMonth();
@@ -1036,6 +1241,7 @@ function showDayDetail(dateStr) {
   }).join('');
 }
 
+// ---------- ÜBUNGEN ----------
 function renderExercises() {
   const equipSel = document.getElementById('ex-equip-filter');
   if (equipSel.options.length <= 1) {
@@ -1051,12 +1257,13 @@ function renderExercises() {
       <div class="between"><strong>${e.name}</strong><span class="chip accent">${e.group}</span></div>
       <div class="between" style="margin-top:3px;">
         <span class="muted">${e.equip}</span>
-        <span class="muted" style="font-size:0.74rem;">ℹ️ Bild / Info</span>
+        <span class="muted" style="font-size:0.74rem;">ℹ️ Anleitung${state.notes && state.notes[e.id] ? ' • 📝' : ''}</span>
       </div>
     </div>
   `).join('') || `<p class="muted">Keine Übungen gefunden.</p>`;
 }
 
+// ---------- VERLAUF ----------
 function renderHistory() {
   const box = document.getElementById('history-list');
   if (!state.history.length) { box.innerHTML = `<p class="muted">Noch keine Trainings gespeichert.</p>`; return; }
@@ -1075,8 +1282,49 @@ function renderHistory() {
   }).join('');
 }
 
-function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
+// ---------- TOOLS (SCHEIBEN & 1RM) ----------
+function openTools() { document.getElementById('tools-modal').classList.add('open'); }
+function closeTools() { document.getElementById('tools-modal').classList.remove('open'); }
+
+function calcPlates() {
+  const target = parseFloat(String(document.getElementById('plate-target').value || '').replace(',', '.')) || 0;
+  const bar = 20;
+  if (target < bar) {
+    document.getElementById('plate-result').innerHTML = 'Bitte mindestens <strong>20 kg</strong> (Stange) eingeben.';
+    return;
+  }
+  let perSide = (target - bar) / 2;
+  const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
+  const used = [];
+  plates.forEach(p => {
+    while (perSide >= p - 0.001) {
+      used.push(p);
+      perSide -= p;
+    }
+  });
+  document.getElementById('plate-result').innerHTML = used.length
+    ? `Pro Seite: <strong style="color:var(--accent);">${used.map(p => p + ' kg').join(' + ')}</strong>`
+    : 'Nur die leere <strong>20 kg Olympia-Stange</strong>.';
+}
+
+function calc1RM() {
+  const w = parseFloat(String(document.getElementById('rm-weight').value || '').replace(',', '.')) || 0;
+  const r = parseFloat(String(document.getElementById('rm-reps').value || '').replace(',', '.')) || 0;
+  if (w <= 0 || r <= 0) {
+    document.getElementById('rm-result').textContent = 'Bitte Gewicht und Wiederholungen eingeben.';
+    return;
+  }
+  const oneRM = r === 1 ? w : w * (1 + r / 30);
+  document.getElementById('rm-result').innerHTML = `Geschätztes 1RM: <strong style="color:var(--accent); font-size:1.1rem;">${oneRM.toFixed(1)} kg</strong>`;
+}
+
+// ---------- SETTINGS ----------
+function openSettings() {
+  document.getElementById('goal-input').value = state.weeklyGoal || 4;
+  document.getElementById('settings-modal').classList.add('open');
+}
 function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+function setWeeklyGoal(v) { state.weeklyGoal = Math.max(1, parseInt(v, 10) || 4); saveState(); renderDashboard(); }
 
 function exportData() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
