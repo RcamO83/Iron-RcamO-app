@@ -76,6 +76,34 @@
     .card h3 { font-size: 0.95rem; margin-bottom: 6px; }
     .muted { color: var(--muted); font-size: 0.85rem; }
 
+    /* Supersatz-Klammer */
+    .superset-group {
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+      margin-bottom: 16px;
+    }
+    .superset-label {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #050505;
+      background: var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .superset-tag {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #050505;
+      background: var(--accent);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -350,7 +378,7 @@
       <h1>Iron <span>RcamO</span></h1>
     </div>
     <div class="row" style="gap:6px;">
-      <button class="icon-btn" onclick="openTools()" title="Rechner & Tools">🧮</button>
+      <button class="icon-btn" onclick="openTools()" title="Rechner &amp; Tools">🧮</button>
       <button class="icon-btn" onclick="openSettings()" title="Einstellungen">⚙️</button>
     </div>
   </header>
@@ -362,7 +390,7 @@
         <div class="between" style="margin-bottom:10px;">
           <div>
             <h2>Home Gym Zentrale</h2>
-            <p class="muted" id="ex-count-label">95+ Übungen • Fusion X Pro Rack • Latzug-Turm • Olympia-LH • Boxsack</p>
+            <p class="muted" id="ex-count-label">95+ Übungen • Supersatz-Modus • + Bauch in jedem Training</p>
           </div>
         </div>
         <div class="grid-3">
@@ -385,16 +413,16 @@
 
       <!-- Training würfeln -->
       <div class="card">
-        <h2>🎲 Training würfeln</h2>
+        <h2>🎲 Training würfeln (Supersätze + Bauch)</h2>
         <p class="muted" style="margin-bottom:10px;">
-          Strikte Regel: <strong>Brust &amp; Rücken werden nie gemischt.</strong> <strong>Beine immer alleine.</strong>
+          Immer als <strong>Supersatz-Paare (A1/A2, B1/B2, C1/C2)</strong> + <strong>1 Bauchübung</strong>. <strong>Brust &amp; Rücken nie gemischt.</strong> <strong>Beine immer alleine.</strong>
         </p>
         <div class="row" style="margin-bottom:10px;">
           <select id="dice-focus" style="flex:1; min-width:150px;">
             <option value="random">Zufällig (Brust, Rücken oder Beine)</option>
-            <option value="chest">Brust-Fokus (+ Trizeps / Schulter)</option>
-            <option value="back">Rücken-Fokus (+ Bizeps / Schulter)</option>
-            <option value="legs">Beine (immer alleine)</option>
+            <option value="chest">Brust-Fokus (+ Trizeps / Schulter / Bauch)</option>
+            <option value="back">Rücken-Fokus (+ Bizeps / Schulter / Bauch)</option>
+            <option value="legs">Beine (alleine + Bauch)</option>
           </select>
           <button class="btn" onclick="rollWorkout()">🎲 Würfeln</button>
         </div>
@@ -409,7 +437,7 @@
 
       <!-- Schnellstart Pläne -->
       <div class="card">
-        <h2>Schnellstart Pläne</h2>
+        <h2>Schnellstart Pläne (Supersätze + Bauch)</h2>
         <div id="dashboard-plans" class="grid-2"></div>
       </div>
 
@@ -469,7 +497,7 @@
       <div id="workout-empty-area">
         <div class="card">
           <h2>Neues Training starten</h2>
-          <p class="muted" style="margin-bottom:12px;">Wähle einen festen Plan oder würfle dir eine Einheit zusammen.</p>
+          <p class="muted" style="margin-bottom:12px;">Alle Pläne sind direkt als Supersätze (A1/A2, B1/B2, …) inkl. Bauchübung aufgebaut.</p>
           <div id="plans-list"></div>
           <div style="margin-top:12px;">
             <button class="btn btn-block" onclick="rollAndGo()">🎲 Zufälliges Workout würfeln</button>
@@ -644,7 +672,7 @@
   } catch (e) {}
 })();
 
-const STORAGE_KEY = 'iron_rcamo_data_v3';
+const STORAGE_KEY = 'iron_rcamo_data_v5';
 
 const DEFAULT_EQUIPMENT = [
   'PH Fitness Fusion X Pro Rack (Kabelzug)',
@@ -782,12 +810,31 @@ const DEFAULT_EXERCISES = [
   { id: 'spin_hiit', name: 'Spinning Bike Intervalle', group: 'Cardio', equip: 'Spinning Bike', type: 'time', desc: 'Abwechselnd 30 Sekunden harter Sprint im hohen Widerstand und 60 Sekunden lockeres Ausfahren.' }
 ];
 
+// Alle Pläne paarweise als Supersätze (A1/A2, B1/B2, C1/C2, D1/D2) + je 1 Bauchübung
 const DEFAULT_PLANS = [
-  { id: 'push', name: 'Push (Brust / Schulter / Trizeps)', exIds: ['bench', 'incline_db', 'db_fly', 'cable_cross', 'cable_lat', 'tri_push', 'tri_kick_db'] },
-  { id: 'pull', name: 'Pull (Rücken / Bizeps)', exIds: ['lat_front', 'lat_behind', 'row_wide', 'row_close', 'db_row', 'face_pull', 'cable_curl', 'cable_hammer'] },
-  { id: 'legs', name: 'Beine (alleine)', exIds: ['squat', 'rdl', 'lunges', 'bss', 'hip_thrust', 'calf'] },
-  { id: 'box', name: 'Boxsack Conditioning', exIds: ['bag_free', 'bag_jc', 'bag_hooks', 'bag_hiit', 'cable_crunch'] }
+  {
+    id: 'push',
+    name: 'Push Supersätze (Brust / Schulter / Trizeps / Bauch)',
+    exIds: ['bench', 'cable_lat', 'incline_db', 'tri_push', 'db_fly', 'tri_kick_db', 'cable_cross', 'cable_crunch']
+  },
+  {
+    id: 'pull',
+    name: 'Pull Supersätze (Rücken / Bizeps / Bauch)',
+    exIds: ['lat_front', 'face_pull', 'row_wide', 'cable_curl', 'lat_close', 'cable_hammer', 'db_row', 'leg_raise_hang']
+  },
+  {
+    id: 'legs',
+    name: 'Beine Supersätze (alleine + Bauch)',
+    exIds: ['squat', 'calf', 'rdl', 'calf_seated', 'lunges', 'hip_thrust', 'plank']
+  },
+  {
+    id: 'box',
+    name: 'Boxsack & Core Supersätze',
+    exIds: ['bag_free', 'cable_crunch', 'bag_jc', 'russian_twist', 'bag_hooks', 'plank']
+  }
 ];
+
+const SUPERSET_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 let state = loadState();
 let activeWorkout = null;
@@ -975,7 +1022,7 @@ function closeExModal() {
 
 // ---------- DASHBOARD ----------
 function renderDashboard() {
-  document.getElementById('ex-count-label').textContent = `${state.exercises.length} Übungen • Fusion X Pro Rack • Latzug-Turm • Olympia-LH • Boxsack`;
+  document.getElementById('ex-count-label').textContent = `${state.exercises.length} Übungen • Supersatz-Modus • + Bauch in jedem Training`;
   document.getElementById('stat-total').textContent = state.history.length;
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -1001,7 +1048,7 @@ function renderDashboard() {
   box.innerHTML = state.plans.map(p => `
     <button class="btn btn-outline" style="flex-direction:column; align-items:flex-start; text-align:left; padding:12px;" onclick="startPlan('${p.id}')">
       <strong style="color:var(--accent);">${p.name.split(' (')[0]}</strong>
-      <span class="muted" style="font-size:0.75rem;">${p.exIds.length} Übungen</span>
+      <span class="muted" style="font-size:0.75rem;">${Math.ceil(p.exIds.length / 2)} Supersätze (${p.exIds.length} Übungen)</span>
     </button>
   `).join('');
 
@@ -1027,7 +1074,7 @@ function renderBodyweight() {
     : 'Trage gelegentlich dein Gewicht ein, um deinen Verlauf zu sehen.';
 }
 
-// ---------- WÜRFELN ----------
+// ---------- WÜRFELN (IMMER ALS SUPERSÄTZE + 1 BAUCHÜBUNG) ----------
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -1043,34 +1090,44 @@ function rollWorkout() {
     const choices = ['chest', 'back', 'legs'];
     focus = choices[Math.floor(Math.random() * choices.length)];
   }
+  const absPick = shuffle(state.exercises.filter(e => e.group === 'Bauch'))[0];
   let picked = [];
   let title = '';
   if (focus === 'legs') {
-    title = '🎲 Zufall: Beine (alleine)';
-    picked = shuffle(state.exercises.filter(e => e.group === 'Beine')).slice(0, 6);
+    title = '🎲 Zufall: Beine Supersätze (+ Bauch)';
+    const legs = shuffle(state.exercises.filter(e => e.group === 'Beine')).slice(0, 5);
+    picked = [...legs, absPick].filter(Boolean);
   } else if (focus === 'chest') {
-    title = '🎲 Zufall: Brust-Fokus';
+    title = '🎲 Zufall: Brust Supersätze (+ Bauch)';
     const chest = shuffle(state.exercises.filter(e => e.group === 'Brust')).slice(0, 3);
-    const tri = shuffle(state.exercises.filter(e => e.group === 'Trizeps')).slice(0, 2);
+    const tri = shuffle(state.exercises.filter(e => e.group === 'Trizeps')).slice(0, 1);
     const sh = shuffle(state.exercises.filter(e => e.group === 'Schultern' && !e.name.includes('Reverse'))).slice(0, 1);
-    picked = [...chest, ...tri, ...sh];
+    picked = [chest[0], sh[0], chest[1], tri[0], chest[2], absPick].filter(Boolean);
   } else {
-    title = '🎲 Zufall: Rücken-Fokus';
-    const back = shuffle(state.exercises.filter(e => e.group === 'Rücken')).slice(0, 4);
-    const bi = shuffle(state.exercises.filter(e => e.group === 'Bizeps')).slice(0, 2);
+    title = '🎲 Zufall: Rücken Supersätze (+ Bauch)';
+    const back = shuffle(state.exercises.filter(e => e.group === 'Rücken')).slice(0, 3);
+    const bi = shuffle(state.exercises.filter(e => e.group === 'Bizeps')).slice(0, 1);
     const sh = shuffle(state.exercises.filter(e => e.group === 'Schultern' && (e.name.includes('Face') || e.name.includes('Reverse') || e.name.includes('Vorgebeugtes')))).slice(0, 1);
-    picked = [...back, ...bi, ...sh];
+    picked = [back[0], sh[0], back[1], bi[0], back[2], absPick].filter(Boolean);
   }
   lastDiceWorkout = { name: title, exIds: picked.map(e => e.id) };
+  let pairsHtml = '';
+  for (let i = 0; i < picked.length; i += 2) {
+    const letter = SUPERSET_LETTERS[Math.floor(i / 2)] || (Math.floor(i / 2) + 1);
+    const e1 = picked[i];
+    const e2 = picked[i + 1];
+    pairsHtml += `<div style="padding:5px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">`;
+    pairsHtml += `<div><span class="superset-tag">${letter}1</span> <strong>${e1.name}</strong> <span class="muted">(${e1.group})</span></div>`;
+    if (e2) pairsHtml += `<div style="margin-top:3px;"><span class="superset-tag">${letter}2</span> <strong>${e2.name}</strong> <span class="muted">(${e2.group})</span></div>`;
+    pairsHtml += `</div>`;
+  }
   document.getElementById('dice-result').innerHTML = `
     <div style="background:var(--surface-2); border:1px solid var(--accent); border-radius:10px; padding:12px;">
       <div class="between" style="margin-bottom:8px;">
         <strong style="color:var(--accent);">${title}</strong>
         <button class="btn btn-sm" onclick="startDiceWorkout()">▶ Starten</button>
       </div>
-      <div style="display:flex; flex-direction:column; gap:4px;">
-        ${picked.map((e, i) => `<div style="font-size:0.85rem;">${i+1}. <strong>${e.name}</strong> <span class="muted">(${e.group})</span></div>`).join('')}
-      </div>
+      ${pairsHtml}
     </div>
   `;
 }
@@ -1114,6 +1171,42 @@ function updateElapsed() {
   document.getElementById('live-elapsed').textContent = `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
 }
 
+function renderExerciseCard(ex, ei, tag) {
+  const last = getLastPerformance(ex.id);
+  const rec = getNextSetRecommendation(ex);
+  const note = state.notes && state.notes[ex.id];
+  return `
+    <div class="card" style="margin-bottom:10px;">
+      <div class="between" style="margin-bottom:6px;">
+        <div class="row" style="gap:6px; align-items:center;">
+          ${tag ? `<span class="superset-tag">${tag}</span>` : ''}
+          <h3 style="margin:0;">${ex.name}</h3>
+          <button class="btn btn-xs btn-outline" onclick="openExModal('${ex.id}')" title="Anleitung &amp; Notiz">ℹ️</button>
+        </div>
+        <div class="row" style="gap:4px;">
+          <button class="btn btn-xs btn-outline" onclick="addSet(${ei})">+ Satz</button>
+          <button class="btn btn-xs btn-danger" onclick="removeExercise(${ei})" title="Übung entfernen">✕</button>
+        </div>
+      </div>
+      ${last ? `<div class="last-hint">Letztes Mal: <strong>${last}</strong></div>` : ''}
+      ${rec ? `<div class="rec-hint">${rec}</div>` : ''}
+      ${note ? `<div class="muted" style="font-size:0.74rem; margin-bottom:6px;">📝 ${note}</div>` : ''}
+      <div class="set-row muted" style="font-size:0.7rem;">
+        <div>#</div><div>${ex.type === 'time' ? 'Runde' : 'kg'}</div><div>${ex.type === 'time' ? 'Zeit' : 'Wdh.'}</div><div>OK</div><div></div>
+      </div>
+      ${ex.sets.map((st, si) => `
+        <div class="set-row ${st.done ? 'set-done' : ''}">
+          <div class="set-num">${si+1}</div>
+          <input type="text" placeholder="${ex.type === 'time' ? 'R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value; updateLiveVolume();" />
+          <input type="text" placeholder="${ex.type === 'time' ? '180s' : '10'}" value="${st.r}" oninput="activeWorkout.exercises[${ei}].sets[${si}].r=this.value; updateLiveVolume();" />
+          <button class="check-btn ${st.done ? 'done' : ''}" onclick="toggleSet(${ei},${si})">✓</button>
+          <button class="del-set-btn" onclick="removeSet(${ei},${si})" title="Satz löschen">✕</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
 function renderWorkoutView() {
   const activeArea = document.getElementById('workout-active-area');
   const emptyArea = document.getElementById('workout-empty-area');
@@ -1122,7 +1215,7 @@ function renderWorkoutView() {
     emptyArea.style.display = 'block';
     document.getElementById('plans-list').innerHTML = state.plans.map(p => `
       <div class="between" style="padding:10px 0; border-bottom:1px solid var(--border);">
-        <div><strong>${p.name}</strong><div class="muted">${p.exIds.length} Übungen</div></div>
+        <div><strong>${p.name}</strong><div class="muted">${Math.ceil(p.exIds.length / 2)} Supersätze (${p.exIds.length} Übungen)</div></div>
         <button class="btn btn-sm" onclick="startPlan('${p.id}')">Start</button>
       </div>
     `).join('');
@@ -1132,40 +1225,25 @@ function renderWorkoutView() {
   emptyArea.style.display = 'none';
   document.getElementById('live-plan-name').textContent = activeWorkout.name;
   updateLiveVolume();
-  document.getElementById('live-exercises').innerHTML = activeWorkout.exercises.map((ex, ei) => {
-    const last = getLastPerformance(ex.id);
-    const rec = getNextSetRecommendation(ex);
-    const note = state.notes && state.notes[ex.id];
-    return `
-      <div class="card">
-        <div class="between" style="margin-bottom:6px;">
-          <div class="row" style="gap:6px; align-items:center;">
-            <h3 style="margin:0;">${ex.name}</h3>
-            <button class="btn btn-xs btn-outline" onclick="openExModal('${ex.id}')" title="Anleitung &amp; Notiz">ℹ️</button>
-          </div>
-          <div class="row" style="gap:4px;">
-            <button class="btn btn-xs btn-outline" onclick="addSet(${ei})">+ Satz</button>
-            <button class="btn btn-xs btn-danger" onclick="removeExercise(${ei})" title="Übung entfernen">✕</button>
-          </div>
-        </div>
-        ${last ? `<div class="last-hint">Letztes Mal: <strong>${last}</strong></div>` : ''}
-        ${rec ? `<div class="rec-hint">${rec}</div>` : ''}
-        ${note ? `<div class="muted" style="font-size:0.74rem; margin-bottom:6px;">📝 ${note}</div>` : ''}
-        <div class="set-row muted" style="font-size:0.7rem;">
-          <div>#</div><div>${ex.type === 'time' ? 'Runde' : 'kg'}</div><div>${ex.type === 'time' ? 'Zeit' : 'Wdh.'}</div><div>OK</div><div></div>
-        </div>
-        ${ex.sets.map((st, si) => `
-          <div class="set-row ${st.done ? 'set-done' : ''}">
-            <div class="set-num">${si+1}</div>
-            <input type="text" placeholder="${ex.type === 'time' ? 'R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value; updateLiveVolume();" />
-            <input type="text" placeholder="${ex.type === 'time' ? '180s' : '10'}" value="${st.r}" oninput="activeWorkout.exercises[${ei}].sets[${si}].r=this.value; updateLiveVolume();" />
-            <button class="check-btn ${st.done ? 'done' : ''}" onclick="toggleSet(${ei},${si})">✓</button>
-            <button class="del-set-btn" onclick="removeSet(${ei},${si})" title="Satz löschen">✕</button>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }).join('');
+
+  // Jeweils 2 Übungen als Supersatz-Gruppe rendern
+  let html = '';
+  const list = activeWorkout.exercises;
+  for (let i = 0; i < list.length; i += 2) {
+    const letter = SUPERSET_LETTERS[Math.floor(i / 2)] || (Math.floor(i / 2) + 1);
+    const e1 = list[i];
+    const e2 = list[i + 1];
+    if (e2) {
+      html += `<div class="superset-group">`;
+      html += `<span class="superset-label">⚡ Supersatz ${letter} (${letter}1 + ${letter}2 direkt im Wechsel)</span>`;
+      html += renderExerciseCard(e1, i, `${letter}1`);
+      html += renderExerciseCard(e2, i + 1, `${letter}2`);
+      html += `</div>`;
+    } else {
+      html += renderExerciseCard(e1, i, `${letter}1`);
+    }
+  }
+  document.getElementById('live-exercises').innerHTML = html;
   document.getElementById('add-ex-select').innerHTML = state.exercises.map(e => `<option value="${e.id}">${e.name} (${e.group})</option>`).join('');
 }
 
