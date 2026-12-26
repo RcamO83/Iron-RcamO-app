@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Iron RcamO</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23050505'/%3E%3Crect x='10' y='74' width='80' height='10' rx='3' fill='%23DFFF00'/%3E%3Crect x='14' y='66' width='12' height='26' rx='2' fill='%23DFFF00'/%3E%3Crect x='74' y='66' width='12' height='26' rx='2' fill='%23DFFF00'/%3E%3Cpath d='M36 66 L36 42 L26 30 L34 26 L42 18 L54 14 L52 24 L68 34 L62 46 L52 44 L54 66 Z' fill='%23DFFF00'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0f0f0f;
+      --surface-2: #181818;
+      --border: #262626;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #dfff00;
+      --accent-dark: #b8d400;
+      --danger: #ff4545;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(5, 5, 5, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand svg { width: 38px; height: 38px; flex-shrink: 0; }
+    .brand h1 { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.5px; }
+    .brand h1 span { color: var(--accent); }
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Layout */
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fade .18s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); letter-spacing: 0.3px; }
+    .card h3 { font-size: 0.95rem; margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #050505;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background .15s, transform .08s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { background: var(--accent-dark); }
+    .btn-block { width: 100%; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-2); border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: rgba(255,69,69,.15); color: var(--danger); border: 1px solid rgba(255,69,69,.4); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* Stats */
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat .val { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+    .stat .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+    /* Chips / Badges */
+    .chip {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .chip.accent { border-color: var(--accent); color: var(--accent); background: rgba(223,255,0,.08); }
+
+    /* Inputs */
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    /* Workout sets table */
+    .set-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 1fr 44px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .set-num {
+      text-align: center;
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .set-done input { border-color: var(--accent); color: var(--accent); }
+    .check-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 900;
+    }
+    .check-btn.done { background: var(--accent); color: #050505; border-color: var(--accent); }
+
+    /* Timer Bar */
+    .timer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .timer-time { font-size: 1.3rem; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    /* Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .cal-head { font-size: 0.72rem; color: var(--muted); padding-bottom: 4px; font-weight: 700; }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .cal-day.today { border-color: var(--accent); }
+    .cal-day.has-workout { background: rgba(223,255,0,.15); color: var(--accent); font-weight: 800; }
+    .cal-day.has-workout::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      bottom: 5px;
+    }
+    .cal-day.empty { background: transparent; cursor: default; }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: rgba(10, 10, 10, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px 10px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn span.ico { font-size: 1.2rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <!-- Pferd mit Hantel Logo -->
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Iron RcamO Logo">
+        <rect width="100" height="100" rx="22" fill="#0f0f0f" stroke="#dfff00" stroke-width="4"/>
+        <!-- Hantel -->
+        <rect x="14" y="74" width="72" height="8" rx="3" fill="#dfff00"/>
+        <rect x="18" y="66" width="11" height="24" rx="2" fill="#dfff00"/>
+        <rect x="71" y="66" width="11" height="24" rx="2" fill="#dfff00"/>
+        <!-- Pferdekopf -->
+        <path d="M35 66 L36 42 L24 31 L31 24 L38 19 L50 13 L53 23 L70 34 L63 46 L52 44 L54 66 Z" fill="#dfff00"/>
+        <circle cx="46" cy="28" r="2.6" fill="#0f0f0f"/>
+      </svg>
+      <h1>Iron <span>RcamO</span></h1>
+    </div>
+    <button class="icon-btn" onclick="openSettings()" title="Einstellungen">⚙️</button>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <div>
+            <h2>Home Gym Zentrale</h2>
+            <p class="muted">PH Fitness Fusion X Pro Rack • Latzug-Turm • Olympia-LH • Boxsack</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="stat"><div class="val" id="stat-total">0</div><div class="lbl">Einheiten</div></div>
+          <div class="stat"><div class="val" id="stat-week">0</div><div class="lbl">Diese Woche</div></div>
+          <div class="stat"><div class="val" id="stat-sets">0</div><div class="lbl">Sätze ges.</div></div>
+        </div>
+      </div>
+
+      <!-- Zufalls-Generator -->
+      <div class="card">
+        <h2>🎲 Training würfeln</h2>
+        <p class="muted" style="margin-bottom:10px;">
+          Strikte Regel: <strong>Brust &amp; Rücken werden nie gemischt.</strong> <strong>Beine immer alleine.</strong>
+        </p>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="dice-focus" style="flex:1; min-width:150px;">
+            <option value="random">Zufällig (Brust, Rücken oder Beine)</option>
+            <option value="chest">Brust-Fokus (+ Trizeps / Schulter)</option>
+            <option value="back">Rücken-Fokus (+ Bizeps / Schulter)</option>
+            <option value="legs">Beine (immer alleine)</option>
+          </select>
+          <button class="btn" onclick="rollWorkout()">🎲 Würfeln</button>
+        </div>
+        <div id="dice-result"></div>
+      </div>
+
+      <div class="card">
+        <h2>Schnellstart Pläne</h2>
+        <div id="dashboard-plans" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- TRAINING (LIVE) -->
+    <section id="view-workout" class="view">
+      <div id="workout-active-area" style="display:none;">
+        <div class="timer-bar">
+          <div>
+            <div class="muted" id="live-plan-name">Aktives Training</div>
+            <div class="timer-time" id="live-elapsed">00:00</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted">Pausentimer</div>
+            <div class="row" style="margin-top:2px;">
+              <span class="timer-time" id="rest-display" style="font-size:1.1rem;">01:30</span>
+              <button class="btn btn-sm" onclick="startRest(90)">90s</button>
+              <button class="btn btn-sm btn-outline" onclick="stopRest()">⏹</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="live-exercises"></div>
+
+        <div class="card">
+          <div class="row">
+            <select id="add-ex-select" style="flex:1;"></select>
+            <button class="btn btn-outline" onclick="addExerciseToLive()">+ Übung</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn" style="flex:1;" onclick="finishWorkout()">✅ Training speichern</button>
+          <button class="btn btn-danger" onclick="cancelWorkout()">Abbrechen</button>
+        </div>
+      </div>
+
+      <div id="workout-empty-area">
+        <div class="card">
+          <h2>Neues Training starten</h2>
+          <p class="muted" style="margin-bottom:12px;">Wähle einen festen Plan oder würfle dir eine Einheit zusammen.</p>
+          <div id="plans-list"></div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-block" onclick="rollAndGo()">🎲 Zufälliges Workout würfeln</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KALENDER -->
+    <section id="view-calendar" class="view">
+      <div class="card">
+        <div class="between" style="margin-bottom:12px;">
+          <button class="btn btn-sm btn-outline" onclick="changeMonth(-1)">◀</button>
+          <h2 id="cal-title" style="margin:0;">Monat</h2>
+          <button class="btn btn-sm btn-outline" onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="cal-grid" style="margin-bottom:6px;">
+          <div class="cal-head">Mo</div><div class="cal-head">Di</div><div class="cal-head">Mi</div>
+          <div class="cal-head">Do</div><div class="cal-head">Fr</div><div class="cal-head">Sa</div><div class="cal-head">So</div>
+        </div>
+        <div id="cal-days" class="cal-grid"></div>
+      </div>
+      <div class="card" id="cal-day-detail">
+        <h2>Tagesdetails</h2>
+        <p class="muted">Tippe auf einen markierten Tag im Kalender.</p>
+      </div>
+    </section>
+
+    <!-- ÜBUNGEN -->
+    <section id="view-exercises" class="view">
+      <div class="card">
+        <h2>Übungen &amp; Geräte</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <input type="text" id="ex-search" placeholder="Übung suchen..." oninput="renderExercises()" style="flex:1;" />
+          <select id="ex-group-filter" onchange="renderExercises()" style="width:130px;">
+            <option value="">Alle Muskeln</option>
+            <option value="Brust">Brust</option>
+            <option value="Rücken">Rücken</option>
+            <option value="Beine">Beine</option>
+            <option value="Schultern">Schultern</option>
+            <option value="Bizeps">Bizeps</option>
+            <option value="Trizeps">Trizeps</option>
+            <option value="Bauch">Bauch</option>
+            <option value="Cardio">Boxsack / Cardio</option>
+          </select>
+        </div>
+        <select id="ex-equip-filter" onchange="renderExercises()" style="margin-bottom:10px;">
+          <option value="">Alle Geräte</option>
+        </select>
+        <div id="exercises-list"></div>
+      </div>
+    </section>
+
+    <!-- VERLAUF -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <h2>Trainingsverlauf</h2>
+        <div id="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showView('dashboard', this)"><span class="ico">🏠</span>Dashboard</button>
+    <button class="nav-btn" onclick="showView('workout', this)"><span class="ico">🏋️</span>Training</button>
+    <button class="nav-btn" onclick="showView('calendar', this)"><span class="ico">📅</span>Kalender</button>
+    <button class="nav-btn" onclick="showView('exercises', this)"><span class="ico">📋</span>Übungen</button>
+    <button class="nav-btn" onclick="showView('history', this)"><span class="ico">📈</span>Verlauf</button>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="between" style="margin-bottom:12px;">
+        <h2 style="color:var(--accent);">Einstellungen &amp; Backup</h2>
+        <button class="btn btn-sm btn-outline" onclick="closeSettings()">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-block" onclick="exportData()">📤 Backup exportieren (JSON)</button>
+        <label class="btn btn-outline btn-block" style="cursor:pointer;">
+          📥 Backup importieren (JSON)
+          <input type="file" accept=".json" onchange="importData(event)" style="display:none;" />
+        </label>
+        <button class="btn btn-danger btn-block" onclick="resetData()">🗑 Alle Daten zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'iron_rcamo_data_v1';
+
+const DEFAULT_EQUIPMENT = [
+  'PH Fitness Fusion X Pro Rack (Kabelzug)',
+  'Freistehender Latzug-Turm',
+  '50 mm Olympia-Langhantel',
+  'Kurzhanteln',
+  'Hantelbank',
+  'Spinning Bike',
+  'Boxsack',
+  'Eigengewicht'
+];
+
+const DEFAULT_EXERCISES = [
+  // Rücken
+  { id: 'lat_front', name: 'Latzug vor den Kopf (zur Brust)', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'lat_behind', name: 'Latzug hinter den Kopf', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'row_wide', name: 'Rudern breit', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'row_close', name: 'Rudern eng', group: 'Rücken', equip: 'Freistehender Latzug-Turm', type: 'reps' },
+  { id: 'bb_row', name: 'Langhantel-Rudern vorgebeugt', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'db_row', name: 'Kurzhantel-Rudern einarmig', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'deadlift', name: 'Kreuzheben', group: 'Rücken', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'shrugs', name: 'Shrugs mit Kurzhanteln', group: 'Rücken', equip: 'Kurzhanteln', type: 'reps' },
+
+  // Brust
+  { id: 'bench', name: 'Bankdrücken (Langhantel)', group: 'Brust', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'incline_db', name: 'Schrägbankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'db_fly', name: 'Fliegende mit Kurzhanteln (Flachbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'db_fly_inc', name: 'Fliegende mit Kurzhanteln (Schrägbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'cable_cross', name: 'Cable Crossovers', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'pullover', name: 'Überzüge mit Kurzhantel', group: 'Brust', equip: 'Kurzhanteln', type: 'reps' },
+
+  // Schultern
+  { id: 'ohp', name: 'Schulterdrücken (Langhantel)', group: 'Schultern', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'arnold', name: 'Arnold Press', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'cable_lat', name: 'Seitheben am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'cable_front', name: 'Frontheben am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'face_pull', name: 'Face Pulls am Kabelzug (Seil)', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'rev_fly_cable', name: 'Reverse Flys am Kabelzug', group: 'Schultern', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'bent_lat', name: 'Vorgebeugtes Seitheben', group: 'Schultern', equip: 'Kurzhanteln', type: 'reps' },
+
+  // Bizeps
+  { id: 'cable_curl', name: 'Bizepscurls am Kabelzug (Stange/SZ)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'cable_hammer', name: 'Hammercurls am Kabelzug (Seil)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'cable_curl_1', name: 'Kabelcurls einarmig', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'cable_overhead', name: 'Überkopf-Kabelcurls (Doppel-Bizeps)', group: 'Bizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'conc_curl', name: 'Konzentrationscurls', group: 'Bizeps', equip: 'Kurzhanteln', type: 'reps' },
+
+  // Trizeps
+  { id: 'tri_push', name: 'Trizepsdrücken am Kabelzug (Seil/Stange)', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'tri_overhead', name: 'Trizepsdrücken über Kopf (Seil)', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'tri_kick_cable', name: 'Trizeps-Kickbacks am Kabelzug', group: 'Trizeps', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'tri_kick_db', name: 'Kurzhantel-Kickbacks', group: 'Trizeps', equip: 'Kurzhanteln', type: 'reps' },
+
+  // Beine
+  { id: 'squat', name: 'Kniebeugen (Langhantel)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'front_squat', name: 'Frontkniebeugen', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'goblet', name: 'Goblet Squats', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'lunges', name: 'Ausfallschritte mit Kurzhanteln', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'bss', name: 'Bulgarische Kniebeugen', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+  { id: 'rdl', name: 'Rumänisches Kreuzheben (RDL)', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'hip_thrust', name: 'Hip Thrusts', group: 'Beine', equip: '50 mm Olympia-Langhantel', type: 'reps' },
+  { id: 'calf', name: 'Wadenheben stehend', group: 'Beine', equip: 'Kurzhanteln', type: 'reps' },
+
+  // Bauch
+  { id: 'cable_crunch', name: 'Kabel-Crunches', group: 'Bauch', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps' },
+  { id: 'plank', name: 'Plank', group: 'Bauch', equip: 'Eigengewicht', type: 'time' },
+
+  // Boxsack / Cardio
+  { id: 'bag_free', name: 'Boxsack-Runden (Freies Boxen)', group: 'Cardio', equip: 'Boxsack', type: 'time' },
+  { id: 'bag_jc', name: 'Jab-Cross-Kombinationen', group: 'Cardio', equip: 'Boxsack', type: 'time' },
+  { id: 'bag_hooks', name: 'Haken & Uppercuts', group: 'Cardio', equip: 'Boxsack', type: 'time' },
+  { id: 'bag_hiit', name: 'Boxsack HIIT-Intervalle', group: 'Cardio', equip: 'Boxsack', type: 'time' },
+  { id: 'spin', name: 'Spinning Bike Einheit', group: 'Cardio', equip: 'Spinning Bike', type: 'time' }
+];
+
+const DEFAULT_PLANS = [
+  { id: 'push', name: 'Push (Brust / Schulter / Trizeps)', exIds: ['bench', 'incline_db', 'db_fly', 'cable_cross', 'cable_lat', 'tri_push', 'tri_kick_db'] },
+  { id: 'pull', name: 'Pull (Rücken / Bizeps)', exIds: ['lat_front', 'lat_behind', 'row_wide', 'row_close', 'db_row', 'face_pull', 'cable_curl', 'cable_hammer'] },
+  { id: 'legs', name: 'Beine (alleine)', exIds: ['squat', 'rdl', 'lunges', 'bss', 'hip_thrust', 'calf'] },
+  { id: 'box', name: 'Boxsack Conditioning', exIds: ['bag_free', 'bag_jc', 'bag_hooks', 'bag_hiit', 'cable_crunch'] }
+];
+
+let state = loadState();
+let activeWorkout = null;
+let elapsedInterval = null;
+let restInterval = null;
+let restSecondsLeft = 90;
+let calDate = new Date();
+let lastDiceWorkout = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    equipment: DEFAULT_EQUIPMENT,
+    exercises: DEFAULT_EXERCISES,
+    plans: DEFAULT_PLANS,
+    history: []
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showView(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  if (btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  } else {
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('onclick').includes("'" + id + "'"));
+    });
+  }
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'workout') renderWorkoutView();
+  if (id === 'calendar') renderCalendar();
+  if (id === 'exercises') renderExercises();
+  if (id === 'history') renderHistory();
+}
+
+function getExercise(id) {
+  return state.exercises.find(e => e.id === id);
+}
+
+// ---------- DASHBOARD ----------
+function renderDashboard() {
+  document.getElementById('stat-total').textContent = state.history.length;
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  document.getElementById('stat-week').textContent = state.history.filter(w => new Date(w.date) >= weekAgo).length;
+  const totalSets = state.history.reduce((sum, w) => sum + w.exercises.reduce((s, e) => s + e.sets.filter(x => x.done).length, 0), 0);
+  document.getElementById('stat-sets').textContent = totalSets;
+
+  const box = document.getElementById('dashboard-plans');
+  box.innerHTML = state.plans.map(p => `
+    <button class="btn btn-outline" style="flex-direction:column; align-items:flex-start; text-align:left; padding:12px;" onclick="startPlan('${p.id}')">
+      <strong style="color:var(--accent);">${p.name.split(' (')[0]}</strong>
+      <span class="muted" style="font-size:0.75rem;">${p.exIds.length} Übungen</span>
+    </button>
+  `).join('');
+}
+
+// ---------- WÜRFELN (REGEL: Brust != Rücken, Beine immer alleine) ----------
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function rollWorkout() {
+  let focus = document.getElementById('dice-focus').value;
+  if (focus === 'random') {
+    const choices = ['chest', 'back', 'legs'];
+    focus = choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  let picked = [];
+  let title = '';
+
+  if (focus === 'legs') {
+    // Beine IMMER alleine
+    title = '🎲 Zufall: Beine (alleine)';
+    picked = shuffle(state.exercises.filter(e => e.group === 'Beine')).slice(0, 6);
+  } else if (focus === 'chest') {
+    // Brust + Trizeps/Schulter (KEIN Rücken!)
+    title = '🎲 Zufall: Brust-Fokus';
+    const chest = shuffle(state.exercises.filter(e => e.group === 'Brust')).slice(0, 3);
+    const tri = shuffle(state.exercises.filter(e => e.group === 'Trizeps')).slice(0, 2);
+    const sh = shuffle(state.exercises.filter(e => e.group === 'Schultern' && !e.name.includes('Reverse'))).slice(0, 1);
+    picked = [...chest, ...tri, ...sh];
+  } else {
+    // Rücken + Bizeps/hintere Schulter (KEINE Brust!)
+    title = '🎲 Zufall: Rücken-Fokus';
+    const back = shuffle(state.exercises.filter(e => e.group === 'Rücken')).slice(0, 4);
+    const bi = shuffle(state.exercises.filter(e => e.group === 'Bizeps')).slice(0, 2);
+    const sh = shuffle(state.exercises.filter(e => e.group === 'Schultern' && (e.name.includes('Face') || e.name.includes('Reverse') || e.name.includes('Vorgebeugtes')))).slice(0, 1);
+    picked = [...back, ...bi, ...sh];
+  }
+
+  lastDiceWorkout = { name: title, exIds: picked.map(e => e.id) };
+
+  const res = document.getElementById('dice-result');
+  res.innerHTML = `
+    <div style="background:var(--surface-2); border:1px solid var(--accent); border-radius:10px; padding:12px;">
+      <div class="between" style="margin-bottom:8px;">
+        <strong style="color:var(--accent);">${title}</strong>
+        <button class="btn btn-sm" onclick="startDiceWorkout()">▶ Starten</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        ${picked.map((e, i) => `<div style="font-size:0.85rem;">${i+1}. <strong>${e.name}</strong> <span class="muted">(${e.group})</span></div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function startDiceWorkout() {
+  if (!lastDiceWorkout) return;
+  beginWorkout(lastDiceWorkout.name, lastDiceWorkout.exIds);
+}
+
+function rollAndGo() {
+  showView('dashboard');
+  rollWorkout();
+}
+
+// ---------- LIVE WORKOUT ----------
+function startPlan(planId) {
+  const plan = state.plans.find(p => p.id === planId);
+  if (!plan) return;
+  beginWorkout(plan.name, plan.exIds);
+}
+
+function beginWorkout(name, exIds) {
+  activeWorkout = {
+    name,
+    startTime: Date.now(),
+    exercises: exIds.map(id => {
+      const ex = getExercise(id);
+      return {
+        id,
+        name: ex ? ex.name : id,
+        type: ex ? ex.type : 'reps',
+        sets: [
+          { w: '', r: ex && ex.type === 'time' ? '180s' : '10', done: false },
+          { w: '', r: ex && ex.type === 'time' ? '180s' : '10', done: false },
+          { w: '', r: ex && ex.type === 'time' ? '180s' : '10', done: false }
+        ]
+      };
+    })
+  };
+  clearInterval(elapsedInterval);
+  elapsedInterval = setInterval(updateElapsed, 1000);
+  updateElapsed();
+  showView('workout');
+}
+
+function updateElapsed() {
+  if (!activeWorkout) return;
+  const s = Math.floor((Date.now() - activeWorkout.startTime) / 1000);
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const sec = String(s % 60).padStart(2, '0');
+  document.getElementById('live-elapsed').textContent = `${m}:${sec}`;
+}
+
+function renderWorkoutView() {
+  const activeArea = document.getElementById('workout-active-area');
+  const emptyArea = document.getElementById('workout-empty-area');
+  if (!activeWorkout) {
+    activeArea.style.display = 'none';
+    emptyArea.style.display = 'block';
+    document.getElementById('plans-list').innerHTML = state.plans.map(p => `
+      <div class="between" style="padding:10px 0; border-bottom:1px solid var(--border);">
+        <div>
+          <strong>${p.name}</strong>
+          <div class="muted">${p.exIds.length} Übungen</div>
+        </div>
+        <button class="btn btn-sm" onclick="startPlan('${p.id}')">Start</button>
+      </div>
+    `).join('');
+    return;
+  }
+
+  activeArea.style.display = 'block';
+  emptyArea.style.display = 'none';
+  document.getElementById('live-plan-name').textContent = activeWorkout.name;
+
+  document.getElementById('live-exercises').innerHTML = activeWorkout.exercises.map((ex, ei) => `
+    <div class="card">
+      <div class="between" style="margin-bottom:8px;">
+        <h3>${ex.name}</h3>
+        <button class="btn btn-sm btn-outline" onclick="addSet(${ei})">+ Satz</button>
+      </div>
+      <div class="set-row muted" style="font-size:0.72rem;">
+        <div>#</div><div>${ex.type === 'time' ? 'Runde / Info' : 'kg'}</div><div>${ex.type === 'time' ? 'Zeit' : 'Wdh.'}</div><div>OK</div>
+      </div>
+      ${ex.sets.map((st, si) => `
+        <div class="set-row ${st.done ? 'set-done' : ''}">
+          <div class="set-num">${si+1}</div>
+          <input type="text" placeholder="${ex.type === 'time' ? 'z.B. R1' : '0'}" value="${st.w}" oninput="activeWorkout.exercises[${ei}].sets[${si}].w=this.value" />
+          <input type="text" placeholder="${ex.type === 'time' ? '180s' : '10'}" value="${st.r}" oninput="activeWorkout.exercises[${ei}].sets[${si}].r=this.value" />
+          <button class="check-btn ${st.done ? 'done' : ''}" onclick="toggleSet(${ei},${si})">✓</button>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  document.getElementById('add-ex-select').innerHTML = state.exercises.map(e => `<option value="${e.id}">${e.name} (${e.group})</option>`).join('');
+}
+
+function addSet(ei) {
+  const prev = activeWorkout.exercises[ei].sets.slice(-1)[0] || { w: '', r: '10' };
+  activeWorkout.exercises[ei].sets.push({ w: prev.w, r: prev.r, done: false });
+  renderWorkoutView();
+}
+
+function toggleSet(ei, si) {
+  const s = activeWorkout.exercises[ei].sets[si];
+  s.done = !s.done;
+  if (s.done) startRest(90);
+  renderWorkoutView();
+}
+
+function addExerciseToLive() {
+  const id = document.getElementById('add-ex-select').value;
+  const ex = getExercise(id);
+  if (!ex) return;
+  activeWorkout.exercises.push({
+    id: ex.id, name: ex.name, type: ex.type,
+    sets: [{ w: '', r: ex.type === 'time' ? '180s' : '10', done: false }]
+  });
+  renderWorkoutView();
+}
+
+function finishWorkout() {
+  if (!activeWorkout) return;
+  const durationMin = Math.max(1, Math.round((Date.now() - activeWorkout.startTime) / 60000));
+  state.history.unshift({
+    id: Date.now(),
+    date: new Date().toISOString(),
+    name: activeWorkout.name,
+    durationMin,
+    exercises: activeWorkout.exercises
+  });
+  saveState();
+  activeWorkout = null;
+  clearInterval(elapsedInterval);
+  stopRest();
+  showView('history');
+}
+
+function cancelWorkout() {
+  if (!confirm('Laufendes Training wirklich abbrechen?')) return;
+  activeWorkout = null;
+  clearInterval(elapsedInterval);
+  stopRest();
+  renderWorkoutView();
+}
+
+// Rest Timer + Web Audio Beep
+function startRest(sec) {
+  clearInterval(restInterval);
+  restSecondsLeft = sec;
+  updateRestDisplay();
+  restInterval = setInterval(() => {
+    restSecondsLeft--;
+    updateRestDisplay();
+    if (restSecondsLeft <= 0) {
+      clearInterval(restInterval);
+      playBeep();
+    }
+  }, 1000);
+}
+function stopRest() {
+  clearInterval(restInterval);
+  restSecondsLeft = 90;
+  updateRestDisplay();
+}
+function updateRestDisplay() {
+  const m = String(Math.floor(Math.max(0, restSecondsLeft) / 60)).padStart(2, '0');
+  const s = String(Math.max(0, restSecondsLeft) % 60).padStart(2, '0');
+  document.getElementById('rest-display').textContent = `${m}:${s}`;
+}
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+
+// ---------- CALENDAR ----------
+function changeMonth(delta) {
+  calDate.setMonth(calDate.getMonth() + delta);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  document.getElementById('cal-title').textContent = `${months[m]} ${y}`;
+
+  const first = new Date(y, m, 1);
+  let startDay = (first.getDay() + 6) % 7; // Mo=0
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  let html = '';
+  for (let i = 0; i < startDay; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const has = state.history.some(w => w.date.slice(0, 10) === dateStr);
+    const isToday = dateStr === todayStr;
+    html += `<div class="cal-day ${has ? 'has-workout' : ''} ${isToday ? 'today' : ''}" onclick="showDayDetail('${dateStr}')">${d}</div>`;
+  }
+  document.getElementById('cal-days').innerHTML = html;
+}
+
+function showDayDetail(dateStr) {
+  const items = state.history.filter(w => w.date.slice(0, 10) === dateStr);
+  const box = document.getElementById('cal-day-detail');
+  if (!items.length) {
+    box.innerHTML = `<h2>${dateStr}</h2><p class="muted">Kein Training an diesem Tag gespeichert.</p>`;
+    return;
+  }
+  box.innerHTML = `<h2>${dateStr}</h2>` + items.map(w => `
+    <div style="padding:8px 0; border-bottom:1px solid var(--border);">
+      <strong>${w.name}</strong> <span class="muted">(${w.durationMin} Min.)</span>
+      <div class="muted">${w.exercises.length} Übungen</div>
+    </div>
+  `).join('');
+}
+
+// ---------- EXERCISES ----------
+function renderExercises() {
+  const equipSel = document.getElementById('ex-equip-filter');
+  if (equipSel.options.length <= 1) {
+    state.equipment.forEach(eq => {
+      const o = document.createElement('option');
+      o.value = eq; o.textContent = eq;
+      equipSel.appendChild(o);
+    });
+  }
+  const q = document.getElementById('ex-search').value.toLowerCase();
+  const grp = document.getElementById('ex-group-filter').value;
+  const eq = equipSel.value;
+
+  const list = state.exercises.filter(e =>
+    (!q || e.name.toLowerCase().includes(q)) &&
+    (!grp || e.group === grp) &&
+    (!eq || e.equip === eq)
+  );
+
+  document.getElementById('exercises-list').innerHTML = list.map(e => `
+    <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+      <div class="between">
+        <strong>${e.name}</strong>
+        <span class="chip accent">${e.group}</span>
+      </div>
+      <div class="muted" style="margin-top:3px;">${e.equip}</div>
+    </div>
+  `).join('') || `<p class="muted">Keine Übungen gefunden.</p>`;
+}
+
+// ---------- HISTORY ----------
+function renderHistory() {
+  const box = document.getElementById('history-list');
+  if (!state.history.length) {
+    box.innerHTML = `<p class="muted">Noch keine Trainings gespeichert.</p>`;
+    return;
+  }
+  box.innerHTML = state.history.map(w => `
+    <div style="padding:12px 0; border-bottom:1px solid var(--border);">
+      <div class="between">
+        <strong>${w.name}</strong>
+        <span class="chip">${w.date.slice(0,10)} • ${w.durationMin} Min.</span>
+      </div>
+      <div class="muted" style="margin-top:4px;">
+        ${w.exercises.map(e => `${e.name} (${e.sets.filter(s=>s.done).length}/${e.sets.length})`).join(' • ')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---------- SETTINGS / BACKUP ----------
+function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
+function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `iron-rcamo-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      state = JSON.parse(reader.result);
+      saveState();
+      closeSettings();
+      renderDashboard();
+      alert('Backup erfolgreich geladen!');
+    } catch (err) {
+      alert('Ungültige JSON-Datei.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetData() {
+  if (!confirm('Alle gespeicherten Daten zurücksetzen und Standard-Übungen neu laden?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  saveState();
+  closeSettings();
+  renderDashboard();
+}
+
+// Init
+renderDashboard();
+</script>
+</body>
+</html>
