@@ -216,6 +216,30 @@
     }
     .cal-day.empty { background: transparent; cursor: default; }
 
+    .ex-item {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background .12s;
+    }
+    .ex-item:hover { background: var(--surface-2); }
+
+    .ex-preview-box {
+      width: 100%;
+      height: 200px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .ex-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -308,7 +332,6 @@
         </div>
       </div>
 
-      <!-- Zufalls-Generator -->
       <div class="card">
         <h2>🎲 Training würfeln</h2>
         <p class="muted" style="margin-bottom:10px;">
@@ -407,6 +430,7 @@
           <h2 style="margin:0;">Übungen &amp; Geräte</h2>
           <span class="chip accent" id="ex-filtered-count">0 Übungen</span>
         </div>
+        <p class="muted" style="font-size:0.78rem; margin-bottom:10px;">Tippe auf eine Übung für Beispielbild &amp; Kurzanleitung.</p>
         <div class="row" style="margin-bottom:10px;">
           <input type="text" id="ex-search" placeholder="Übung suchen..." oninput="renderExercises()" style="flex:1;" />
           <select id="ex-group-filter" onchange="renderExercises()" style="width:130px;">
@@ -449,7 +473,24 @@
     <button class="nav-btn" onclick="showView('history', this)"><span class="ico">📈</span>Verlauf</button>
   </nav>
 
-  <div id="settings-modal" class="modal-backdrop">
+  <!-- Übungs-Vorschau / Bild-Modal -->
+  <div id="ex-modal" class="modal-backdrop" onclick="if(event.target===this) closeExModal()">
+    <div class="modal">
+      <div class="between" style="margin-bottom:10px;">
+        <h2 id="ex-modal-title" style="color:var(--accent); font-size:1.05rem;">Übung</h2>
+        <button class="btn btn-sm btn-outline" onclick="closeExModal()">✕</button>
+      </div>
+      <div class="ex-preview-box" id="ex-modal-img-wrap"></div>
+      <div class="row" style="margin-bottom:10px;">
+        <span class="chip accent" id="ex-modal-group"></span>
+        <span class="chip" id="ex-modal-equip"></span>
+      </div>
+      <p class="muted" id="ex-modal-desc" style="line-height:1.45; margin-bottom:10px;"></p>
+      <p class="muted" style="font-size:0.72rem;">Eigenes Bild hinterlegen: Lade in GitHub eine Datei als <code id="ex-modal-path" style="color:var(--accent);">img/beispiel.jpg</code> hoch.</p>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
     <div class="modal">
       <div class="between" style="margin-bottom:12px;">
         <h2 style="color:var(--accent);">Einstellungen &amp; Backup</h2>
@@ -467,7 +508,7 @@
   </div>
 
 <script>
-// PNG Apple-Touch-Icon aus Canvas erzeugen, damit das iPhone Home-Bildschirm-Bild gestochen scharf erscheint
+// PNG Apple-Touch-Icon aus Canvas erzeugen
 (function generateAppleIcon() {
   try {
     const c = document.createElement('canvas');
@@ -508,6 +549,28 @@ const DEFAULT_EQUIPMENT = [
   'Boxsack',
   'Eigengewicht'
 ];
+
+const GROUP_TIPS = {
+  'Rücken': 'Rücken gerade halten, Schulterblätter am Umkehrpunkt bewusst zusammenziehen und kontrolliert nachlassen.',
+  'Brust': 'Schulterblätter fixiert auf der Bank bzw. stabil nach hinten ziehen, volle Dehnung ohne Schwung.',
+  'Schultern': 'Rumpf anspannen, kein Abfälschen aus der Hüfte und das Gewicht sauber über den Zielmuskel führen.',
+  'Bizeps': 'Ellbogen dicht am Körper fixieren und ohne Schwung aus dem unteren Rücken bis zur vollen Kontraktion beugen.',
+  'Trizeps': 'Ellbogen ruhig halten und die Arme am Ende jeder Wiederholung vollständig durchstrecken.',
+  'Beine': 'Knie stabil in Richtung der Fußspitzen führen, Core fest anspannen und sauber über die Ferse drücken.',
+  'Bauch': 'Lendenwirbelsäule stabil halten, kontrolliert ausatmen und den Bauch am höchsten Punkt kurz halten.',
+  'Cardio': 'Gleichmäßigen Rhythmus oder knackige Intervalle halten und auf saubere Atmung achten.'
+};
+
+const GROUP_SVGS = {
+  'Rücken': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="22" x2="100" y2="22"/><line x1="60" y1="22" x2="60" y2="48"/><path d="M28 50 L60 40 L92 50"/><line x1="60" y1="48" x2="60" y2="95"/><circle cx="60" cy="64" r="10"/></svg>`,
+  'Brust': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><line x1="15" y1="45" x2="105" y2="45"/><rect x="20" y="30" width="10" height="30" fill="#dfff00"/><rect x="90" y="30" width="10" height="30" fill="#dfff00"/><rect x="35" y="76" width="50" height="12" rx="3"/><line x1="45" y1="88" x2="45" y2="102"/><line x1="75" y1="88" x2="75" y2="102"/></svg>`,
+  'Schultern': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><circle cx="60" cy="30" r="10"/><path d="M25 60 L45 48 L75 48 L95 60"/><line x1="20" y1="54" x2="20" y2="70"/><line x1="100" y1="54" x2="100" y2="70"/><line x1="60" y1="48" x2="60" y2="96"/></svg>`,
+  'Bizeps': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M28 88 L46 88 C62 88 76 74 74 52 L60 52 L54 70 L32 68"/><rect x="64" y="36" width="14" height="14" rx="2" fill="#dfff00"/><line x1="26" y1="92" x2="88" y2="92"/></svg>`,
+  'Trizeps': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><line x1="60" y1="18" x2="60" y2="52"/><path d="M44 52 L60 52 L76 52"/><line x1="44" y1="52" x2="36" y2="88"/><line x1="76" y1="52" x2="84" y2="88"/><circle cx="60" cy="32" r="5" fill="#dfff00"/></svg>`,
+  'Beine': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><line x1="18" y1="28" x2="102" y2="28"/><rect x="22" y="16" width="8" height="24" fill="#dfff00"/><rect x="90" y="16" width="8" height="24" fill="#dfff00"/><circle cx="60" cy="40" r="8"/><path d="M60 48 L60 72 L42 98 M60 72 L78 98"/></svg>`,
+  'Bauch': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5"><rect x="38" y="24" width="44" height="72" rx="10"/><line x1="60" y1="24" x2="60" y2="96"/><line x1="38" y1="48" x2="82" y2="48"/><line x1="38" y1="72" x2="82" y2="72"/></svg>`,
+  'Cardio': `<svg viewBox="0 0 120 120" width="92" height="92" fill="none" stroke="#dfff00" stroke-width="5" stroke-linecap="round"><line x1="60" y1="14" x2="60" y2="30"/><rect x="40" y="30" width="40" height="68" rx="10"/><line x1="40" y1="46" x2="80" y2="46"/><line x1="40" y1="84" x2="80" y2="84"/></svg>`
+};
 
 const DEFAULT_EXERCISES = [
   // --- RÜCKEN (17) ---
@@ -706,6 +769,26 @@ function getExercise(id) {
   return state.exercises.find(e => e.id === id);
 }
 
+// ---------- ÜBUNGS-BILD / VORSCHAU MODAL ----------
+function openExModal(id) {
+  const ex = getExercise(id);
+  if (!ex) return;
+  document.getElementById('ex-modal-title').textContent = ex.name;
+  document.getElementById('ex-modal-group').textContent = ex.group;
+  document.getElementById('ex-modal-equip').textContent = ex.equip;
+  document.getElementById('ex-modal-desc').textContent = ex.desc || GROUP_TIPS[ex.group] || 'Kontrolliert und sauber ausführen.';
+  const imgPath = ex.img || `img/${ex.id}.jpg`;
+  document.getElementById('ex-modal-path').textContent = imgPath;
+
+  const wrap = document.getElementById('ex-modal-img-wrap');
+  wrap.innerHTML = `<img src="${imgPath}" alt="${ex.name}" onerror="this.parentElement.innerHTML = '${(GROUP_SVGS[ex.group] || GROUP_SVGS['Brust']).replace(/'/g, "\\'")}' + '<div class=\\'muted\\' style=\\'font-size:0.74rem; margin-top:6px;\\'>Noch kein Foto hinterlegt</div>';" />`;
+  document.getElementById('ex-modal').classList.add('open');
+}
+
+function closeExModal() {
+  document.getElementById('ex-modal').classList.remove('open');
+}
+
 function renderDashboard() {
   document.getElementById('ex-count-label').textContent = `${state.exercises.length} Übungen • Fusion X Pro Rack • Latzug-Turm • Olympia-LH • Boxsack`;
   document.getElementById('stat-total').textContent = state.history.length;
@@ -833,7 +916,10 @@ function renderWorkoutView() {
   document.getElementById('live-exercises').innerHTML = activeWorkout.exercises.map((ex, ei) => `
     <div class="card">
       <div class="between" style="margin-bottom:8px;">
-        <h3>${ex.name}</h3>
+        <div class="row" style="gap:6px; align-items:center;">
+          <h3 style="margin:0;">${ex.name}</h3>
+          <button class="btn btn-sm btn-outline" style="padding:3px 7px;" onclick="openExModal('${ex.id}')" title="Bild & Anleitung">ℹ️</button>
+        </div>
         <button class="btn btn-sm btn-outline" onclick="addSet(${ei})">+ Satz</button>
       </div>
       <div class="set-row muted" style="font-size:0.72rem;">
@@ -961,9 +1047,12 @@ function renderExercises() {
   const list = state.exercises.filter(e => (!q || e.name.toLowerCase().includes(q)) && (!grp || e.group === grp) && (!eq || e.equip === eq));
   document.getElementById('ex-filtered-count').textContent = `${list.length} Übungen`;
   document.getElementById('exercises-list').innerHTML = list.map(e => `
-    <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+    <div class="ex-item" onclick="openExModal('${e.id}')">
       <div class="between"><strong>${e.name}</strong><span class="chip accent">${e.group}</span></div>
-      <div class="muted" style="margin-top:3px;">${e.equip}</div>
+      <div class="between" style="margin-top:3px;">
+        <span class="muted">${e.equip}</span>
+        <span class="muted" style="font-size:0.74rem;">ℹ️ Bild / Info</span>
+      </div>
     </div>
   `).join('') || `<p class="muted">Keine Übungen gefunden.</p>`;
 }
