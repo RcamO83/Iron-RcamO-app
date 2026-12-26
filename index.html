@@ -437,6 +437,10 @@
     </section>
   </main>
 
+  <footer style="text-align:center; padding: 8px 16px 24px; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.4px;">
+    © 2026 <span style="color: var(--accent); font-weight: 700;">Iron RcamO</span> • Created by Rocco Campagna
+  </footer>
+
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="showView('dashboard', this)"><span class="ico">🏠</span>Dashboard</button>
     <button class="nav-btn" onclick="showView('workout', this)"><span class="ico">🏋️</span>Training</button>
@@ -651,7 +655,6 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-// ---------- VOLUMEN / GEWICHT BERECHNUNG ----------
 function calcWorkoutVolume(workout) {
   if (!workout || !workout.exercises) return 0;
   let total = 0;
