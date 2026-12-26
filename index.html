@@ -191,6 +191,15 @@
       border-left: 2px solid var(--accent);
       padding: 4px 8px;
       border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .rec-hint {
+      font-size: 0.76rem;
+      color: #e0f2fe;
+      background: rgba(56,189,248,.12);
+      border-left: 2px solid #38bdf8;
+      padding: 5px 8px;
+      border-radius: 4px;
       margin-bottom: 8px;
     }
 
@@ -539,7 +548,7 @@
     <button class="nav-btn" onclick="showView('history', this)"><span class="ico">📈</span>Verlauf</button>
   </nav>
 
-  <!-- Übungs-Beschreibung & Notizen Modal (ohne Bilder) -->
+  <!-- Übungs-Beschreibung & Notizen Modal -->
   <div id="ex-modal" class="modal-backdrop" onclick="if(event.target===this) closeExModal()">
     <div class="modal">
       <div class="between" style="margin-bottom:10px;">
@@ -686,7 +695,7 @@ const DEFAULT_EXERCISES = [
   { id: 'db_bench', name: 'Bankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Kurzhanteln auf Brusthöhe kontrolliert tief absenken für maximale Dehnung, dann leicht bogenförmig nach oben zusammenführen.' },
   { id: 'incline_db', name: 'Schrägbankdrücken (Kurzhanteln)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Bank auf 30° stellen. Kurzhanteln kontrolliert neben die obere Brust absenken und sauber nach oben drücken.' },
   { id: 'db_fly', name: 'Fliegende mit Kurzhanteln (Flachbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Ellbogen leicht gebeugt fixieren. Arme seitlich weit öffnen, bis eine klare Dehnung in der Brust spürbar ist, dann die Hanteln wie bei einer Umarmung hochführen.' },
-  { id: 'db_fly_inc', name: 'Fliegende mit Kurzhanteln (Schrägbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Wie flache Fliegende auf ca. 30° Schrägbank – betont die obere Brustfasern mit sauberer Dehnung.' },
+  { id: 'db_fly_inc', name: 'Fliegende mit Kurzhanteln (Schrägbank)', group: 'Brust', equip: 'Kurzhanteln', type: 'reps', desc: 'Wie flache Fliegende auf ca. 30° Schrägbank – betont die oberen Brustfasern mit sauberer Dehnung.' },
   { id: 'cable_cross', name: 'Cable Crossovers (von oben)', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Kabelzüge ganz oben einhängen, Schritt nach vorne. Griffe mit leicht gebeugten Ellbogen vor der Hüfte/unteren Brust zusammenführen.' },
   { id: 'cable_cross_low', name: 'Cable Crossovers (von unten)', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Kabelzüge ganz unten einhängen. Arme von unten nach oben vor dem Brustbein zusammenführen – stark für die obere Brust.' },
   { id: 'cable_press', name: 'Brustpresse am Kabelzug', group: 'Brust', equip: 'PH Fitness Fusion X Pro Rack (Kabelzug)', type: 'reps', desc: 'Ausfallschritt für stabilen Stand, Griffe auf Brusthöhe gerade nach vorne drücken und kurz halten.' },
@@ -856,6 +865,33 @@ function getLastPerformance(exId) {
     }
   }
   return null;
+}
+
+// Empfehlung für den nächsten Satz (Progressive Overload)
+function getNextSetRecommendation(ex) {
+  if (!ex || ex.type === 'time') return null;
+  const doneSets = (ex.sets || []).filter(s => s.done && (parseFloat(String(s.w || '0').replace(',', '.')) > 0 || parseFloat(String(s.r || '0').replace(',', '.')) > 0));
+  if (!doneSets.length) return null;
+
+  const last = doneSets[doneSets.length - 1];
+  const w = parseFloat(String(last.w || '0').replace(',', '.')) || 0;
+  const r = parseFloat(String(last.r || '0').replace(',', '.')) || 0;
+  if (r <= 0) return null;
+
+  const isHeavyCompound = ['squat', 'front_squat', 'deadlift', 'sumo_deadlift', 'rdl', 'hip_thrust'].includes(ex.id);
+  const step = isHeavyCompound ? 5 : 2.5;
+
+  if (r >= 12) {
+    const nextW = w + step;
+    return `🎯 Nächster Satz: <strong>${nextW} kg × 8–10</strong> (stark, +${step} kg!)`;
+  } else if (r >= 8) {
+    return `🎯 Nächster Satz: <strong>${w} kg × ${r + 1}</strong> (halten &amp; +1 Wdh.)`;
+  } else if (r >= 6) {
+    return `🎯 Nächster Satz: <strong>${w} kg × ${r}</strong> (sauber bestätigen)`;
+  } else {
+    const nextW = Math.max(0, w - step);
+    return `🎯 Nächster Satz: <strong>${nextW} kg × 8–10</strong> (leichter für saubere Technik)`;
+  }
 }
 
 function calcPRs() {
@@ -1098,13 +1134,14 @@ function renderWorkoutView() {
   updateLiveVolume();
   document.getElementById('live-exercises').innerHTML = activeWorkout.exercises.map((ex, ei) => {
     const last = getLastPerformance(ex.id);
+    const rec = getNextSetRecommendation(ex);
     const note = state.notes && state.notes[ex.id];
     return `
       <div class="card">
         <div class="between" style="margin-bottom:6px;">
           <div class="row" style="gap:6px; align-items:center;">
             <h3 style="margin:0;">${ex.name}</h3>
-            <button class="btn btn-xs btn-outline" onclick="openExModal('${ex.id}')" title="Anleitung & Notiz">ℹ️</button>
+            <button class="btn btn-xs btn-outline" onclick="openExModal('${ex.id}')" title="Anleitung &amp; Notiz">ℹ️</button>
           </div>
           <div class="row" style="gap:4px;">
             <button class="btn btn-xs btn-outline" onclick="addSet(${ei})">+ Satz</button>
@@ -1112,6 +1149,7 @@ function renderWorkoutView() {
           </div>
         </div>
         ${last ? `<div class="last-hint">Letztes Mal: <strong>${last}</strong></div>` : ''}
+        ${rec ? `<div class="rec-hint">${rec}</div>` : ''}
         ${note ? `<div class="muted" style="font-size:0.74rem; margin-bottom:6px;">📝 ${note}</div>` : ''}
         <div class="set-row muted" style="font-size:0.7rem;">
           <div>#</div><div>${ex.type === 'time' ? 'Runde' : 'kg'}</div><div>${ex.type === 'time' ? 'Zeit' : 'Wdh.'}</div><div>OK</div><div></div>
@@ -1263,7 +1301,13 @@ function renderExercises() {
   `).join('') || `<p class="muted">Keine Übungen gefunden.</p>`;
 }
 
-// ---------- VERLAUF ----------
+// ---------- VERLAUF & APPLE HEALTH ----------
+function sendToAppleHealth(durationMin) {
+  const mins = Math.max(1, parseInt(durationMin, 10) || 45);
+  const url = `shortcuts://run-shortcut?name=IronRcamOHealth&input=text&text=${encodeURIComponent(mins)}`;
+  window.location.href = url;
+}
+
 function renderHistory() {
   const box = document.getElementById('history-list');
   if (!state.history.length) { box.innerHTML = `<p class="muted">Noch keine Trainings gespeichert.</p>`; return; }
@@ -1275,7 +1319,10 @@ function renderHistory() {
           <strong>${w.name}</strong>
           <span class="chip accent">${formatVolume(vol)}</span>
         </div>
-        <div class="muted" style="font-size:0.78rem; margin-top:2px;">${w.date.slice(0,10)} • ${w.durationMin} Min.</div>
+        <div class="between" style="margin-top:4px;">
+          <span class="muted" style="font-size:0.78rem;">${w.date.slice(0,10)} • ${w.durationMin} Min.</span>
+          <button class="btn btn-xs btn-outline" onclick="sendToAppleHealth(${w.durationMin})">❤️ In Apple Health</button>
+        </div>
         <div class="muted" style="margin-top:4px;">${w.exercises.map(e => `${e.name} (${e.sets.filter(s=>s.done).length}/${e.sets.length})`).join(' • ')}</div>
       </div>
     `;
