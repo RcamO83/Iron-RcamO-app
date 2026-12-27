@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="Iron RcamO" />
   <meta name="theme-color" content="#050505" />
   <title>Iron RcamO</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23050505'/%3E%3Crect x='6' y='6' width='168' height='168' rx='34' fill='none' stroke='%23DFFF00' stroke-width='6'/%3E%3Crect x='22' y='132' width='136' height='14' rx='5' fill='%23DFFF00'/%3E%3Crect x='28' y='118' width='18' height='42' rx='4' fill='%23DFFF00'/%3E%3Crect x='134' y='118' width='18' height='42' rx='4' fill='%23DFFF00'/%3E%3Crect x='16' y='125' width='10' height='28' rx='3' fill='%23DFFF00'/%3E%3Crect x='154' y='125' width='10' height='28' rx='3' fill='%23DFFF00'/%3E%3Cpath d='M64 118 L66 76 L46 56 L58 44 L70 35 L92 24 L96 42 L126 60 L114 82 L94 78 L98 118 Z' fill='%23DFFF00'/%3E%3Ccircle cx='84' cy='50' r='4.5' fill='%23050505'/%3E%3Cpath d='M78 22 L88 12 L94 26 Z' fill='%23DFFF00'/%3E%3C/svg%3E" />
-  <link id="apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg" />
   <style>
     :root {
       --bg: #050505;
@@ -20,6 +20,7 @@
       --muted: #a1a1aa;
       --accent: #dfff00;
       --accent-dark: #b8d400;
+      --spotify: #1DB954;
       --danger: #ff4545;
       --radius: 14px;
     }
@@ -40,13 +41,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      padding: 10px 16px;
       background: rgba(5, 5, 5, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand svg { width: 40px; height: 40px; flex-shrink: 0; }
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
     .brand h1 { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.5px; }
     .brand h1 span { color: var(--accent); }
     .icon-btn {
@@ -57,8 +65,13 @@
       padding: 8px 10px;
       cursor: pointer;
       font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .icon-btn.spotify-btn { border-color: rgba(29,185,84,.5); color: var(--spotify); }
 
     main { max-width: 760px; margin: 0 auto; padding: 16px; }
     .view { display: none; }
@@ -117,6 +130,7 @@
       font-weight: 800;
       font-size: 0.9rem;
       cursor: pointer;
+      text-decoration: none;
       transition: background .15s, transform .08s;
     }
     .btn:active { transform: scale(0.98); }
@@ -128,6 +142,12 @@
       border: 1px solid var(--border);
     }
     .btn-outline:hover { background: var(--surface-2); border-color: var(--accent); color: var(--accent); }
+    .btn-spotify {
+      background: rgba(29,185,84,.12);
+      color: var(--spotify);
+      border: 1px solid rgba(29,185,84,.5);
+    }
+    .btn-spotify:hover { background: rgba(29,185,84,.22); color: #fff; }
     .btn-danger { background: rgba(255,69,69,.15); color: var(--danger); border: 1px solid rgba(255,69,69,.4); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .btn-xs { padding: 3px 7px; font-size: 0.75rem; border-radius: 6px; }
@@ -156,8 +176,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .stat-highlight .val { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+    .stat-highlight .val { font-size: 1.3rem; font-weight: 900; color: var(--accent); }
     .stat-highlight .lbl { font-size: 0.78rem; color: var(--text); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 
     .chip {
@@ -363,21 +385,11 @@
 
   <header>
     <div class="brand">
-      <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" aria-label="Iron RcamO App Icon">
-        <rect width="180" height="180" rx="38" fill="#050505"/>
-        <rect x="6" y="6" width="168" height="168" rx="34" fill="none" stroke="#dfff00" stroke-width="6"/>
-        <rect x="22" y="132" width="136" height="14" rx="5" fill="#dfff00"/>
-        <rect x="28" y="118" width="18" height="42" rx="4" fill="#dfff00"/>
-        <rect x="134" y="118" width="18" height="42" rx="4" fill="#dfff00"/>
-        <rect x="16" y="125" width="10" height="28" rx="3" fill="#dfff00"/>
-        <rect x="154" y="125" width="10" height="28" rx="3" fill="#dfff00"/>
-        <path d="M64 118 L66 76 L46 56 L58 44 L70 35 L92 24 L96 42 L126 60 L114 82 L94 78 L98 118 Z" fill="#dfff00"/>
-        <circle cx="84" cy="50" r="4.5" fill="#050505"/>
-        <path d="M78 22 L88 12 L94 26 Z" fill="#dfff00"/>
-      </svg>
+      <img src="logo.jpg" alt="Iron RcamO Logo" />
       <h1>Iron <span>RcamO</span></h1>
     </div>
     <div class="row" style="gap:6px;">
+      <a id="header-spotify-link" href="#" target="_blank" rel="noopener noreferrer" class="icon-btn spotify-btn" title="Spotify Playlist öffnen">🎵</a>
       <button class="icon-btn" onclick="openTools()" title="Rechner &amp; Tools">🧮</button>
       <button class="icon-btn" onclick="openSettings()" title="Einstellungen">⚙️</button>
     </div>
@@ -399,7 +411,10 @@
           <div class="stat"><div class="val" id="stat-sets">0</div><div class="lbl">Sätze ges.</div></div>
         </div>
         <div class="stat-highlight">
-          <span class="lbl">🏋️ Insgesamt bewegtes Gewicht</span>
+          <div>
+            <div class="lbl">🏋️ Insgesamt bewegtes Gewicht</div>
+            <div class="muted" style="font-size:0.75rem; margin-top:2px;" id="stat-power-ratio">Power-Index: — × Körpergewicht</div>
+          </div>
           <span class="val" id="stat-volume">0 kg</span>
         </div>
         <div style="margin-top:12px;">
@@ -430,9 +445,26 @@
         <div id="dice-result"></div>
       </div>
 
+      <!-- Spotify Trainings-Playlist -->
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h2 style="margin:0; color:var(--spotify);">🎵 Trainings-Playlist</h2>
+          <a id="dash-spotify-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-spotify">In Spotify öffnen</a>
+        </div>
+        <iframe id="spotify-embed"
+          style="border-radius:10px; display:block;"
+          src=""
+          width="100%"
+          height="152"
+          frameborder="0"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy">
+        </iframe>
+      </div>
+
       <!-- Bestleistungen (PRs) -->
       <div class="card">
-        <h2>🏆 Deine Bestleistungen (PRs)</h2>
+        <h2>🏆 Deine Bestleistungen (PRs &amp; Power-Faktor)</h2>
         <div id="pr-list" class="muted" style="font-size:0.85rem;">Noch keine Rekorde gespeichert.</div>
       </div>
 
@@ -449,7 +481,7 @@
           <span class="chip accent" id="bw-latest">— kg</span>
         </div>
         <div class="row">
-          <input type="number" step="0.1" id="bw-input" placeholder="z. B. 62.5" style="flex:1;" />
+          <input type="number" step="0.1" id="bw-input" placeholder="z. B. 62.0" style="flex:1;" />
           <button class="btn btn-sm" onclick="addBodyweight()">Speichern</button>
         </div>
         <div id="bw-history" class="muted" style="font-size:0.78rem; margin-top:8px;"></div>
@@ -462,9 +494,10 @@
         <div class="timer-bar">
           <div>
             <div class="muted" id="live-plan-name">Aktives Training</div>
-            <div class="row" style="gap:8px; margin-top:2px;">
+            <div class="row" style="gap:6px; margin-top:2px;">
               <span class="timer-time" id="live-elapsed">00:00</span>
               <span class="chip accent" id="live-volume">0 kg bewegt</span>
+              <span class="chip" id="live-power">— × KG</span>
             </div>
           </div>
           <div style="text-align:right;">
@@ -596,7 +629,7 @@
     </div>
   </div>
 
-  <!-- Rechner & Tools Modal (Scheiben-Rechner + 1RM) -->
+  <!-- Rechner & Tools Modal (Scheiben-Rechner + 1RM & Relativkraft) -->
   <div id="tools-modal" class="modal-backdrop" onclick="if(event.target===this) closeTools()">
     <div class="modal">
       <div class="between" style="margin-bottom:12px;">
@@ -612,13 +645,14 @@
         <div id="plate-result" class="muted" style="font-size:0.85rem;"></div>
       </div>
       <div style="border-top:1px solid var(--border); padding-top:14px;">
-        <h3 style="margin-bottom:6px;">1RM-Rechner (Maximalgewicht)</h3>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="number" step="0.5" id="rm-weight" placeholder="Gewicht (kg)" />
+        <h3 style="margin-bottom:6px;">1RM &amp; Relativkraft (Power-Faktor)</h3>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <input type="number" step="0.5" id="rm-weight" placeholder="kg" />
           <input type="number" id="rm-reps" placeholder="Wdh." />
+          <input type="number" step="0.5" id="rm-bw" placeholder="Dein KG" />
         </div>
-        <button class="btn btn-sm btn-block" onclick="calc1RM()">1RM berechnen</button>
-        <div id="rm-result" class="muted" style="font-size:0.88rem; margin-top:8px; text-align:center;"></div>
+        <button class="btn btn-sm btn-block" onclick="calc1RM()">1RM &amp; Power berechnen</button>
+        <div id="rm-result" class="muted" style="font-size:0.86rem; margin-top:8px; text-align:center;"></div>
       </div>
     </div>
   </div>
@@ -631,6 +665,9 @@
         <button class="btn btn-sm btn-outline" onclick="closeSettings()">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
+        <label class="muted" style="font-size:0.8rem;">Spotify Playlist-Link oder ID:
+          <input type="text" id="spotify-input" placeholder="z. B. https://open.spotify.com/playlist/..." style="margin-top:4px;" onchange="setSpotifyPlaylist(this.value)" />
+        </label>
         <label class="muted" style="font-size:0.8rem;">Wochenziel (Einheiten pro Woche):
           <input type="number" min="1" max="14" id="goal-input" style="margin-top:4px;" onchange="setWeeklyGoal(this.value)" />
         </label>
@@ -645,36 +682,10 @@
   </div>
 
 <script>
-// PNG Apple-Touch-Icon aus Canvas erzeugen
-(function generateAppleIcon() {
-  try {
-    const c = document.createElement('canvas');
-    c.width = 180; c.height = 180;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#050505';
-    ctx.fillRect(0, 0, 180, 180);
-    ctx.strokeStyle = '#dfff00';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(8, 8, 164, 164);
-    ctx.fillStyle = '#dfff00';
-    ctx.fillRect(22, 132, 136, 14);
-    ctx.fillRect(28, 118, 18, 42);
-    ctx.fillRect(134, 118, 18, 42);
-    ctx.fillRect(16, 125, 10, 28);
-    ctx.fillRect(154, 125, 10, 28);
-    ctx.beginPath();
-    ctx.moveTo(64, 118); ctx.lineTo(66, 76); ctx.lineTo(46, 56);
-    ctx.lineTo(58, 44); ctx.lineTo(70, 35); ctx.lineTo(92, 24);
-    ctx.lineTo(96, 42); ctx.lineTo(126, 60); ctx.lineTo(114, 82);
-    ctx.lineTo(94, 78); ctx.lineTo(98, 118); ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#050505';
-    ctx.beginPath(); ctx.arc(84, 50, 4.5, 0, Math.PI * 2); ctx.fill();
-    document.getElementById('apple-icon').href = c.toDataURL('image/png');
-  } catch (e) {}
-})();
+// Hier deine eigene Spotify-Playlist-ID eintragen (oder in der App unter ⚙️ ändern):
+const DEFAULT_SPOTIFY_PLAYLIST_ID = '37i9dQZF1DX76Wlfdnj7AP';
 
-const STORAGE_KEY = 'iron_rcamo_data_v5';
+const STORAGE_KEY = 'iron_rcamo_data_v6';
 
 const DEFAULT_EQUIPMENT = [
   'PH Fitness Fusion X Pro Rack (Kabelzug)',
@@ -812,7 +823,6 @@ const DEFAULT_EXERCISES = [
   { id: 'spin_hiit', name: 'Spinning Bike Intervalle', group: 'Cardio', equip: 'Spinning Bike', type: 'time', desc: 'Abwechselnd 30 Sekunden harter Sprint im hohen Widerstand und 60 Sekunden lockeres Ausfahren.' }
 ];
 
-// Alle Pläne paarweise als Supersätze (A1/A2, B1/B2, C1/C2, D1/D2) + je 1 Bauchübung
 const DEFAULT_PLANS = [
   {
     id: 'push',
@@ -855,6 +865,7 @@ function loadState() {
       if (!parsed.notes) parsed.notes = {};
       if (!parsed.bodyweight) parsed.bodyweight = [];
       if (!parsed.weeklyGoal) parsed.weeklyGoal = 4;
+      if (!parsed.spotifyPlaylistId) parsed.spotifyPlaylistId = DEFAULT_SPOTIFY_PLAYLIST_ID;
       return parsed;
     }
   } catch (e) {}
@@ -865,12 +876,53 @@ function loadState() {
     history: [],
     notes: {},
     bodyweight: [],
-    weeklyGoal: 4
+    weeklyGoal: 4,
+    spotifyPlaylistId: DEFAULT_SPOTIFY_PLAYLIST_ID
   };
 }
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function extractSpotifyId(input) {
+  const s = String(input || '').trim();
+  const match = s.match(/playlist\/([a-zA-Z0-9]+)/);
+  if (match) return match[1];
+  return s.replace(/[^a-zA-Z0-9]/g, '') || DEFAULT_SPOTIFY_PLAYLIST_ID;
+}
+
+function applySpotifyUI() {
+  const id = state.spotifyPlaylistId || DEFAULT_SPOTIFY_PLAYLIST_ID;
+  const openUrl = `https://open.spotify.com/playlist/${id}`;
+  const embedUrl = `https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0`;
+  const hLink = document.getElementById('header-spotify-link');
+  const dLink = document.getElementById('dash-spotify-link');
+  const iframe = document.getElementById('spotify-embed');
+  if (hLink) hLink.href = openUrl;
+  if (dLink) dLink.href = openUrl;
+  if (iframe && iframe.src !== embedUrl) iframe.src = embedUrl;
+}
+
+function setSpotifyPlaylist(val) {
+  state.spotifyPlaylistId = extractSpotifyId(val);
+  saveState();
+  applySpotifyUI();
+}
+
+function getCurrentBW() {
+  if (state.bodyweight && state.bodyweight.length > 0 && state.bodyweight[0].kg > 0) {
+    return state.bodyweight[0].kg;
+  }
+  return null;
+}
+
+function getPowerBadge(ratio) {
+  if (ratio >= 2.0) return '🔥 Beast Mode';
+  if (ratio >= 1.5) return '⚡ Sehr stark';
+  if (ratio >= 1.2) return '💪 Stark';
+  if (ratio >= 0.9) return '👍 Solide';
+  return '📈 Aufbau';
 }
 
 function calcWorkoutVolume(workout) {
@@ -896,9 +948,14 @@ function formatVolume(kg) {
 }
 
 function updateLiveVolume() {
+  if (!activeWorkout) return;
+  const vol = calcWorkoutVolume(activeWorkout);
   const el = document.getElementById('live-volume');
-  if (el && activeWorkout) {
-    el.textContent = `${formatVolume(calcWorkoutVolume(activeWorkout))} bewegt`;
+  const pEl = document.getElementById('live-power');
+  if (el) el.textContent = `${formatVolume(vol)} bewegt`;
+  const bw = getCurrentBW();
+  if (pEl) {
+    pEl.textContent = (bw && vol > 0) ? `${(vol / bw).toFixed(1)}× KG` : '— × KG';
   }
 }
 
@@ -916,7 +973,6 @@ function getLastPerformance(exId) {
   return null;
 }
 
-// Empfehlung für den nächsten Satz (Progressive Overload)
 function getNextSetRecommendation(ex) {
   if (!ex || ex.type === 'time') return null;
   const doneSets = (ex.sets || []).filter(s => s.done && (parseFloat(String(s.w || '0').replace(',', '.')) > 0 || parseFloat(String(s.r || '0').replace(',', '.')) > 0));
@@ -931,15 +987,13 @@ function getNextSetRecommendation(ex) {
   const step = isHeavyCompound ? 5 : 2.5;
 
   if (r >= 12) {
-    const nextW = w + step;
-    return `🎯 Nächster Satz: <strong>${nextW} kg × 8–10</strong> (stark, +${step} kg!)`;
+    return `🎯 Nächster Satz: <strong>${w + step} kg × 8–10</strong> (stark, +${step} kg!)`;
   } else if (r >= 8) {
     return `🎯 Nächster Satz: <strong>${w} kg × ${r + 1}</strong> (halten &amp; +1 Wdh.)`;
   } else if (r >= 6) {
     return `🎯 Nächster Satz: <strong>${w} kg × ${r}</strong> (sauber bestätigen)`;
   } else {
-    const nextW = Math.max(0, w - step);
-    return `🎯 Nächster Satz: <strong>${nextW} kg × 8–10</strong> (leichter für saubere Technik)`;
+    return `🎯 Nächster Satz: <strong>${Math.max(0, w - step)} kg × 8–10</strong> (leichter für saubere Technik)`;
   }
 }
 
@@ -1024,6 +1078,7 @@ function closeExModal() {
 
 // ---------- DASHBOARD ----------
 function renderDashboard() {
+  applySpotifyUI();
   document.getElementById('ex-count-label').textContent = `${state.exercises.length} Übungen • Supersatz-Modus • + Bauch in jedem Training`;
   document.getElementById('stat-total').textContent = state.history.length;
   const now = new Date();
@@ -1036,6 +1091,14 @@ function renderDashboard() {
   const totalVolume = state.history.reduce((sum, w) => sum + (typeof w.volume === 'number' ? w.volume : calcWorkoutVolume(w)), 0);
   document.getElementById('stat-volume').textContent = formatVolume(totalVolume);
 
+  const bw = getCurrentBW();
+  const powerEl = document.getElementById('stat-power-ratio');
+  if (bw && totalVolume > 0) {
+    powerEl.textContent = `Power-Index: ${(totalVolume / bw).toFixed(1)}× dein Körpergewicht (${bw} kg)`;
+  } else {
+    powerEl.textContent = bw ? 'Power-Index: noch kein Volumen geloggt' : 'Tipp: unten dein Körpergewicht speichern für den Power-Index';
+  }
+
   const goal = state.weeklyGoal || 4;
   document.getElementById('week-goal-text').textContent = `${weekCount} / ${goal}`;
   document.getElementById('week-progress').style.width = `${Math.min(100, Math.round((weekCount / goal) * 100))}%`;
@@ -1043,7 +1106,10 @@ function renderDashboard() {
 
   const prs = calcPRs();
   document.getElementById('pr-list').innerHTML = prs.length
-    ? prs.map(p => `<div class="between" style="padding:6px 0; border-bottom:1px solid var(--border);"><span><strong>${p.name}</strong></span><span class="chip accent">${p.kg} kg × ${p.r}</span></div>`).join('')
+    ? prs.map(p => {
+        const ratio = bw ? ` • ${(p.kg / bw).toFixed(2)}× KG` : '';
+        return `<div class="between" style="padding:6px 0; border-bottom:1px solid var(--border);"><span><strong>${p.name}</strong></span><span class="chip accent">${p.kg} kg × ${p.r}${ratio}</span></div>`;
+      }).join('')
     : '<p class="muted">Noch keine Rekorde gespeichert.</p>';
 
   const box = document.getElementById('dashboard-plans');
@@ -1065,7 +1131,7 @@ function addBodyweight() {
   state.bodyweight = state.bodyweight.slice(0, 30);
   saveState();
   document.getElementById('bw-input').value = '';
-  renderBodyweight();
+  renderDashboard();
 }
 
 function renderBodyweight() {
@@ -1073,10 +1139,10 @@ function renderBodyweight() {
   document.getElementById('bw-latest').textContent = list.length ? `${list[0].kg.toLocaleString('de-DE')} kg` : '— kg';
   document.getElementById('bw-history').textContent = list.length
     ? 'Letzte Einträge: ' + list.slice(0, 5).map(e => `${e.date.slice(5)} (${e.kg} kg)`).join(' • ')
-    : 'Trage gelegentlich dein Gewicht ein, um deinen Verlauf zu sehen.';
+    : 'Trage gelegentlich dein Gewicht ein, um deinen Verlauf & Power-Index zu sehen.';
 }
 
-// ---------- WÜRFELN (IMMER ALS SUPERSÄTZE + 1 BAUCHÜBUNG) ----------
+// ---------- WÜRFELN ----------
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -1138,12 +1204,8 @@ function rollWorkout() {
   renderDiceResult(title, picked);
 }
 
-// Ganzkörper zufällig NUR an Geräten & Hanteln (ohne Eigengewicht & Cardio)
 function rollFullBody() {
-  const gearOnly = state.exercises.filter(e =>
-    e.equip !== 'Eigengewicht' &&
-    e.group !== 'Cardio'
-  );
+  const gearOnly = state.exercises.filter(e => e.equip !== 'Eigengewicht' && e.group !== 'Cardio');
   const legs = shuffle(gearOnly.filter(e => e.group === 'Beine')).slice(0, 2);
   const chest = shuffle(gearOnly.filter(e => e.group === 'Brust'))[0];
   const back = shuffle(gearOnly.filter(e => e.group === 'Rücken'))[0];
@@ -1151,8 +1213,6 @@ function rollFullBody() {
   const bi = shuffle(gearOnly.filter(e => e.group === 'Bizeps'))[0];
   const tri = shuffle(gearOnly.filter(e => e.group === 'Trizeps'))[0];
   const abs = shuffle(gearOnly.filter(e => e.group === 'Bauch'))[0];
-
-  // Sauber als 4 Supersätze: A1/A2, B1/B2, C1/C2, D1/D2
   const picked = [legs[0], chest, legs[1], back, sh, bi, tri, abs].filter(Boolean);
   renderDiceResult('💪 Ganzkörper (Geräte & Hanteln)', picked);
 }
@@ -1252,7 +1312,6 @@ function renderWorkoutView() {
   document.getElementById('live-plan-name').textContent = activeWorkout.name;
   updateLiveVolume();
 
-  // Jeweils 2 Übungen als Supersatz-Gruppe rendern
   let html = '';
   const list = activeWorkout.exercises;
   for (let i = 0; i < list.length; i += 2) {
@@ -1408,20 +1467,21 @@ function renderExercises() {
 // ---------- VERLAUF & APPLE HEALTH ----------
 function sendToAppleHealth(durationMin) {
   const mins = Math.max(1, parseInt(durationMin, 10) || 45);
-  const url = `shortcuts://run-shortcut?name=IronRcamOHealth&input=text&text=${encodeURIComponent(mins)}`;
-  window.location.href = url;
+  window.location.href = `shortcuts://run-shortcut?name=IronRcamOHealth&input=text&text=${encodeURIComponent(mins)}`;
 }
 
 function renderHistory() {
   const box = document.getElementById('history-list');
+  const bw = getCurrentBW();
   if (!state.history.length) { box.innerHTML = `<p class="muted">Noch keine Trainings gespeichert.</p>`; return; }
   box.innerHTML = state.history.map(w => {
     const vol = typeof w.volume === 'number' ? w.volume : calcWorkoutVolume(w);
+    const ratio = (bw && vol > 0) ? ` • ${(vol / bw).toFixed(1)}× KG` : '';
     return `
       <div style="padding:12px 0; border-bottom:1px solid var(--border);">
         <div class="between">
           <strong>${w.name}</strong>
-          <span class="chip accent">${formatVolume(vol)}</span>
+          <span class="chip accent">${formatVolume(vol)}${ratio}</span>
         </div>
         <div class="between" style="margin-top:4px;">
           <span class="muted" style="font-size:0.78rem;">${w.date.slice(0,10)} • ${w.durationMin} Min.</span>
@@ -1433,8 +1493,13 @@ function renderHistory() {
   }).join('');
 }
 
-// ---------- TOOLS (SCHEIBEN & 1RM) ----------
-function openTools() { document.getElementById('tools-modal').classList.add('open'); }
+// ---------- TOOLS (SCHEIBEN & 1RM + RELATIVKRAFT) ----------
+function openTools() {
+  const bw = getCurrentBW();
+  const bwInput = document.getElementById('rm-bw');
+  if (bw && !bwInput.value) bwInput.value = bw;
+  document.getElementById('tools-modal').classList.add('open');
+}
 function closeTools() { document.getElementById('tools-modal').classList.remove('open'); }
 
 function calcPlates() {
@@ -1461,17 +1526,24 @@ function calcPlates() {
 function calc1RM() {
   const w = parseFloat(String(document.getElementById('rm-weight').value || '').replace(',', '.')) || 0;
   const r = parseFloat(String(document.getElementById('rm-reps').value || '').replace(',', '.')) || 0;
+  const bw = parseFloat(String(document.getElementById('rm-bw').value || '').replace(',', '.')) || getCurrentBW() || 0;
   if (w <= 0 || r <= 0) {
     document.getElementById('rm-result').textContent = 'Bitte Gewicht und Wiederholungen eingeben.';
     return;
   }
   const oneRM = r === 1 ? w : w * (1 + r / 30);
-  document.getElementById('rm-result').innerHTML = `Geschätztes 1RM: <strong style="color:var(--accent); font-size:1.1rem;">${oneRM.toFixed(1)} kg</strong>`;
+  let html = `Geschätztes 1RM: <strong style="color:var(--accent); font-size:1.1rem;">${oneRM.toFixed(1)} kg</strong>`;
+  if (bw > 0) {
+    const ratio = oneRM / bw;
+    html += `<div style="margin-top:6px;">Relativkraft: <strong style="color:var(--accent);">${ratio.toFixed(2)}× Körpergewicht</strong> • ${getPowerBadge(ratio)}</div>`;
+  }
+  document.getElementById('rm-result').innerHTML = html;
 }
 
 // ---------- SETTINGS ----------
 function openSettings() {
   document.getElementById('goal-input').value = state.weeklyGoal || 4;
+  document.getElementById('spotify-input').value = `https://open.spotify.com/playlist/${state.spotifyPlaylistId || DEFAULT_SPOTIFY_PLAYLIST_ID}`;
   document.getElementById('settings-modal').classList.add('open');
 }
 function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
