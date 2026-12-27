@@ -417,7 +417,7 @@
         <p class="muted" style="margin-bottom:10px;">
           Immer als <strong>Supersatz-Paare (A1/A2, B1/B2, C1/C2)</strong> + <strong>1 Bauchübung</strong>. <strong>Brust &amp; Rücken nie gemischt.</strong> <strong>Beine immer alleine.</strong>
         </p>
-        <div class="row" style="margin-bottom:10px;">
+        <div class="row" style="margin-bottom:8px;">
           <select id="dice-focus" style="flex:1; min-width:150px;">
             <option value="random">Zufällig (Brust, Rücken oder Beine)</option>
             <option value="chest">Brust-Fokus (+ Trizeps / Schulter / Bauch)</option>
@@ -426,6 +426,7 @@
           </select>
           <button class="btn" onclick="rollWorkout()">🎲 Würfeln</button>
         </div>
+        <button class="btn btn-outline btn-block" style="margin-bottom:10px;" onclick="rollFullBody()">💪 Ganzkörper (nur Geräte &amp; Hanteln)</button>
         <div id="dice-result"></div>
       </div>
 
@@ -499,8 +500,9 @@
           <h2>Neues Training starten</h2>
           <p class="muted" style="margin-bottom:12px;">Alle Pläne sind direkt als Supersätze (A1/A2, B1/B2, …) inkl. Bauchübung aufgebaut.</p>
           <div id="plans-list"></div>
-          <div style="margin-top:12px;">
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
             <button class="btn btn-block" onclick="rollAndGo()">🎲 Zufälliges Workout würfeln</button>
+            <button class="btn btn-outline btn-block" onclick="rollFullBodyAndGo()">💪 Ganzkörper (nur Geräte &amp; Hanteln)</button>
           </div>
         </div>
       </div>
@@ -1084,6 +1086,29 @@ function shuffle(arr) {
   return a;
 }
 
+function renderDiceResult(title, picked) {
+  lastDiceWorkout = { name: title, exIds: picked.map(e => e.id) };
+  let pairsHtml = '';
+  for (let i = 0; i < picked.length; i += 2) {
+    const letter = SUPERSET_LETTERS[Math.floor(i / 2)] || (Math.floor(i / 2) + 1);
+    const e1 = picked[i];
+    const e2 = picked[i + 1];
+    pairsHtml += `<div style="padding:5px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">`;
+    pairsHtml += `<div><span class="superset-tag">${letter}1</span> <strong>${e1.name}</strong> <span class="muted">(${e1.group} • ${e1.equip})</span></div>`;
+    if (e2) pairsHtml += `<div style="margin-top:3px;"><span class="superset-tag">${letter}2</span> <strong>${e2.name}</strong> <span class="muted">(${e2.group} • ${e2.equip})</span></div>`;
+    pairsHtml += `</div>`;
+  }
+  document.getElementById('dice-result').innerHTML = `
+    <div style="background:var(--surface-2); border:1px solid var(--accent); border-radius:10px; padding:12px;">
+      <div class="between" style="margin-bottom:8px;">
+        <strong style="color:var(--accent);">${title}</strong>
+        <button class="btn btn-sm" onclick="startDiceWorkout()">▶ Starten</button>
+      </div>
+      ${pairsHtml}
+    </div>
+  `;
+}
+
 function rollWorkout() {
   let focus = document.getElementById('dice-focus').value;
   if (focus === 'random') {
@@ -1110,30 +1135,31 @@ function rollWorkout() {
     const sh = shuffle(state.exercises.filter(e => e.group === 'Schultern' && (e.name.includes('Face') || e.name.includes('Reverse') || e.name.includes('Vorgebeugtes')))).slice(0, 1);
     picked = [back[0], sh[0], back[1], bi[0], back[2], absPick].filter(Boolean);
   }
-  lastDiceWorkout = { name: title, exIds: picked.map(e => e.id) };
-  let pairsHtml = '';
-  for (let i = 0; i < picked.length; i += 2) {
-    const letter = SUPERSET_LETTERS[Math.floor(i / 2)] || (Math.floor(i / 2) + 1);
-    const e1 = picked[i];
-    const e2 = picked[i + 1];
-    pairsHtml += `<div style="padding:5px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">`;
-    pairsHtml += `<div><span class="superset-tag">${letter}1</span> <strong>${e1.name}</strong> <span class="muted">(${e1.group})</span></div>`;
-    if (e2) pairsHtml += `<div style="margin-top:3px;"><span class="superset-tag">${letter}2</span> <strong>${e2.name}</strong> <span class="muted">(${e2.group})</span></div>`;
-    pairsHtml += `</div>`;
-  }
-  document.getElementById('dice-result').innerHTML = `
-    <div style="background:var(--surface-2); border:1px solid var(--accent); border-radius:10px; padding:12px;">
-      <div class="between" style="margin-bottom:8px;">
-        <strong style="color:var(--accent);">${title}</strong>
-        <button class="btn btn-sm" onclick="startDiceWorkout()">▶ Starten</button>
-      </div>
-      ${pairsHtml}
-    </div>
-  `;
+  renderDiceResult(title, picked);
+}
+
+// Ganzkörper zufällig NUR an Geräten & Hanteln (ohne Eigengewicht & Cardio)
+function rollFullBody() {
+  const gearOnly = state.exercises.filter(e =>
+    e.equip !== 'Eigengewicht' &&
+    e.group !== 'Cardio'
+  );
+  const legs = shuffle(gearOnly.filter(e => e.group === 'Beine')).slice(0, 2);
+  const chest = shuffle(gearOnly.filter(e => e.group === 'Brust'))[0];
+  const back = shuffle(gearOnly.filter(e => e.group === 'Rücken'))[0];
+  const sh = shuffle(gearOnly.filter(e => e.group === 'Schultern'))[0];
+  const bi = shuffle(gearOnly.filter(e => e.group === 'Bizeps'))[0];
+  const tri = shuffle(gearOnly.filter(e => e.group === 'Trizeps'))[0];
+  const abs = shuffle(gearOnly.filter(e => e.group === 'Bauch'))[0];
+
+  // Sauber als 4 Supersätze: A1/A2, B1/B2, C1/C2, D1/D2
+  const picked = [legs[0], chest, legs[1], back, sh, bi, tri, abs].filter(Boolean);
+  renderDiceResult('💪 Ganzkörper (Geräte & Hanteln)', picked);
 }
 
 function startDiceWorkout() { if (lastDiceWorkout) beginWorkout(lastDiceWorkout.name, lastDiceWorkout.exIds); }
 function rollAndGo() { showView('dashboard'); rollWorkout(); }
+function rollFullBodyAndGo() { showView('dashboard'); rollFullBody(); }
 
 // ---------- LIVE TRAINING ----------
 function startPlan(planId) {
