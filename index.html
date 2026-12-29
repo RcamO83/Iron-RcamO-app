@@ -22,6 +22,8 @@
       --accent-dark: #b8d400;
       --spotify: #1DB954;
       --danger: #ff4545;
+      --red-btn: #dc2626;
+      --red-btn-hover: #b91c1c;
       --radius: 14px;
     }
 
@@ -148,6 +150,12 @@
       border: 1px solid rgba(29,185,84,.5);
     }
     .btn-spotify:hover { background: rgba(29,185,84,.22); color: #fff; }
+    .btn-red {
+      background: var(--red-btn);
+      color: #ffffff;
+      border: 1px solid #ef4444;
+    }
+    .btn-red:hover { background: var(--red-btn-hover); }
     .btn-danger { background: rgba(255,69,69,.15); color: var(--danger); border: 1px solid rgba(255,69,69,.4); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .btn-xs { padding: 3px 7px; font-size: 0.75rem; border-radius: 6px; }
@@ -442,6 +450,19 @@
           <button class="btn" onclick="rollWorkout()">🎲 Würfeln</button>
         </div>
         <button class="btn btn-outline btn-block" style="margin-bottom:10px;" onclick="rollFullBody()">💪 Ganzkörper (nur Geräte &amp; Hanteln)</button>
+
+        <!-- 5 rote Einzelgruppen-Buttons (je 4 Übungen) -->
+        <div style="margin-bottom:10px;">
+          <div class="muted" style="font-size:0.75rem; margin-bottom:6px;">🎯 Nur 1 Muskelgruppe (je 4 Übungen):</div>
+          <div class="row" style="gap:6px;">
+            <button class="btn btn-sm btn-red" onclick="rollSingleGroup('Brust')">Brust (4)</button>
+            <button class="btn btn-sm btn-red" onclick="rollSingleGroup('Rücken')">Rücken (4)</button>
+            <button class="btn btn-sm btn-red" onclick="rollSingleGroup('Arme')">Arme (4)</button>
+            <button class="btn btn-sm btn-red" onclick="rollSingleGroup('Beine')">Beine (4)</button>
+            <button class="btn btn-sm btn-red" onclick="rollSingleGroup('Schultern')">Schulter (4)</button>
+          </div>
+        </div>
+
         <div id="dice-result"></div>
       </div>
 
@@ -536,6 +557,16 @@
           <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
             <button class="btn btn-block" onclick="rollAndGo()">🎲 Zufälliges Workout würfeln</button>
             <button class="btn btn-outline btn-block" onclick="rollFullBodyAndGo()">💪 Ganzkörper (nur Geräte &amp; Hanteln)</button>
+            <div style="margin-top:4px;">
+              <div class="muted" style="font-size:0.75rem; margin-bottom:6px;">🎯 Nur 1 Muskelgruppe (je 4 Übungen):</div>
+              <div class="row" style="gap:6px;">
+                <button class="btn btn-sm btn-red" onclick="rollSingleGroupAndGo('Brust')">Brust (4)</button>
+                <button class="btn btn-sm btn-red" onclick="rollSingleGroupAndGo('Rücken')">Rücken (4)</button>
+                <button class="btn btn-sm btn-red" onclick="rollSingleGroupAndGo('Arme')">Arme (4)</button>
+                <button class="btn btn-sm btn-red" onclick="rollSingleGroupAndGo('Beine')">Beine (4)</button>
+                <button class="btn btn-sm btn-red" onclick="rollSingleGroupAndGo('Schultern')">Schulter (4)</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1217,9 +1248,22 @@ function rollFullBody() {
   renderDiceResult('💪 Ganzkörper (Geräte & Hanteln)', picked);
 }
 
+function rollSingleGroup(group) {
+  let picked = [];
+  if (group === 'Arme') {
+    const bi = shuffle(state.exercises.filter(e => e.group === 'Bizeps')).slice(0, 2);
+    const tri = shuffle(state.exercises.filter(e => e.group === 'Trizeps')).slice(0, 2);
+    picked = [bi[0], tri[0], bi[1], tri[1]].filter(Boolean);
+  } else {
+    picked = shuffle(state.exercises.filter(e => e.group === group)).slice(0, 4);
+  }
+  renderDiceResult(`🎯 Nur ${group} (4 Übungen)`, picked);
+}
+
 function startDiceWorkout() { if (lastDiceWorkout) beginWorkout(lastDiceWorkout.name, lastDiceWorkout.exIds); }
 function rollAndGo() { showView('dashboard'); rollWorkout(); }
 function rollFullBodyAndGo() { showView('dashboard'); rollFullBody(); }
+function rollSingleGroupAndGo(group) { showView('dashboard'); rollSingleGroup(group); }
 
 // ---------- LIVE TRAINING ----------
 function startPlan(planId) {
