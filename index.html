@@ -1724,6 +1724,18 @@ function cancelWorkout() {
   renderWorkoutView();
 }
 
+// ---------- GESPEICHERTES TRAINING LÖSCHEN ----------
+function deleteWorkout(workoutId) {
+  const w = state.history.find(x => x.id === workoutId);
+  if (!w) return;
+  if (!confirm(`Gespeichertes Training "${w.name}" (${w.date.slice(0, 10)}) wirklich unwiderruflich löschen?`)) return;
+  state.history = state.history.filter(x => x.id !== workoutId);
+  saveState();
+  renderHistory();
+  renderCalendar();
+  renderDashboard();
+}
+
 // ---------- PAUSENTIMER ----------
 function startRest(sec) {
   clearInterval(restInterval);
@@ -1773,7 +1785,17 @@ function showDayDetail(dateStr) {
   if (!items.length) { box.innerHTML = `<h2>${dateStr}</h2><p class="muted">Kein Training an diesem Tag gespeichert.</p>`; return; }
   box.innerHTML = `<h2>${dateStr}</h2>` + items.map(w => {
     const vol = typeof w.volume === 'number' ? w.volume : calcWorkoutVolume(w);
-    return `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><strong>${w.name}</strong> <span class="muted">(${w.durationMin} Min. • ${formatVolume(vol)})</span><div class="muted">${w.exercises.length} Übungen</div></div>`;
+    return `
+      <div style="padding:8px 0; border-bottom:1px solid var(--border);">
+        <div class="between">
+          <div>
+            <strong>${w.name}</strong> <span class="muted">(${w.durationMin} Min. • ${formatVolume(vol)})</span>
+            <div class="muted">${w.exercises.length} Übungen</div>
+          </div>
+          <button class="btn btn-xs btn-danger" onclick="deleteWorkout(${w.id}); showDayDetail('${dateStr}');" title="Training löschen">🗑</button>
+        </div>
+      </div>
+    `;
   }).join('');
 }
 
@@ -1820,7 +1842,10 @@ function renderHistory() {
         </div>
         <div class="between" style="margin-top:4px;">
           <span class="muted" style="font-size:0.78rem;">${w.date.slice(0,10)} • ${w.durationMin} Min.</span>
-          <button class="btn btn-xs btn-outline" onclick="sendToAppleHealth(${w.durationMin})">❤️ In Apple Health</button>
+          <div class="row" style="gap:4px;">
+            <button class="btn btn-xs btn-outline" onclick="sendToAppleHealth(${w.durationMin})">❤️ In Apple Health</button>
+            <button class="btn btn-xs btn-danger" onclick="deleteWorkout(${w.id})" title="Training löschen">🗑 Löschen</button>
+          </div>
         </div>
         <div class="muted" style="margin-top:4px;">${w.exercises.map(e => `${e.name} (${e.sets.filter(s=>s.done).length}/${e.sets.length})`).join(' • ')}</div>
       </div>
