@@ -24,6 +24,8 @@
       --danger: #ff4545;
       --red-btn: #dc2626;
       --red-btn-hover: #b91c1c;
+      --blue-btn: #2563eb;
+      --blue-btn-hover: #1d4ed8;
       --radius: 14px;
     }
 
@@ -156,6 +158,16 @@
       border: 1px solid #ef4444;
     }
     .btn-red:hover { background: var(--red-btn-hover); }
+    .btn-blue {
+      background: var(--blue-btn);
+      color: #ffffff;
+      border: 1px solid #3b82f6;
+    }
+    .btn-blue:hover { background: var(--blue-btn-hover); }
+    .btn-blue.active {
+      background: #1d4ed8;
+      box-shadow: 0 0 0 2px #93c5fd;
+    }
     .btn-danger { background: rgba(255,69,69,.15); color: var(--danger); border: 1px solid rgba(255,69,69,.4); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .btn-xs { padding: 3px 7px; font-size: 0.75rem; border-radius: 6px; }
@@ -451,6 +463,17 @@
         <p class="muted" style="margin-bottom:10px;">
           Immer als <strong>Supersatz-Paare (A1/A2, B1/B2, C1/C2)</strong> + <strong>1 Bauchübung</strong>. <strong>Brust &amp; Rücken nie gemischt.</strong> <strong>Beine immer alleine.</strong>
         </p>
+
+        <!-- Blaue Ziel-Buttons: Masse / Ausdauer / Abnehmen -->
+        <div style="margin-bottom:10px;">
+          <div class="muted" style="font-size:0.75rem; margin-bottom:6px;">🎯 Trainingsziel (Wdh. &amp; Pause automatisch):</div>
+          <div class="row" style="gap:6px;">
+            <button class="btn btn-sm btn-blue active goal-btn" data-goal="mass" onclick="setTrainingGoal('mass')">💪 Masse (8–10 Wdh.)</button>
+            <button class="btn btn-sm btn-blue goal-btn" data-goal="endurance" onclick="setTrainingGoal('endurance')">⚡ Ausdauer (15–20 Wdh.)</button>
+            <button class="btn btn-sm btn-blue goal-btn" data-goal="fatloss" onclick="setTrainingGoal('fatloss')">🔥 Abnehmen (12–15 Wdh.)</button>
+          </div>
+        </div>
+
         <div class="row" style="margin-bottom:8px;">
           <select id="dice-focus" style="flex:1; min-width:150px;">
             <option value="random">Zufällig (Brust, Rücken oder Beine)</option>
@@ -540,9 +563,9 @@
             <div class="muted" style="font-size:0.72rem;">Pausentimer</div>
             <div class="row" style="margin-top:2px; gap:4px; justify-content:flex-end;">
               <span class="timer-time" id="rest-display" style="font-size:1.05rem; margin-right:4px;">01:30</span>
+              <button class="btn btn-xs" onclick="startRest(45)">45s</button>
               <button class="btn btn-xs" onclick="startRest(60)">60s</button>
               <button class="btn btn-xs" onclick="startRest(90)">90s</button>
-              <button class="btn btn-xs" onclick="startRest(120)">120s</button>
               <button class="btn btn-xs btn-outline" onclick="stopRest()">⏹</button>
               <button class="btn btn-xs btn-danger" onclick="cancelWorkout()" title="Training verwerfen">🗑 Löschen</button>
             </div>
@@ -728,10 +751,22 @@
   </div>
 
 <script>
-// Hier deine eigene Spotify-Playlist-ID eintragen (oder in der App unter ⚙️ ändern):
 const DEFAULT_SPOTIFY_PLAYLIST_ID = '37i9dQZF1DX76Wlfdnj7AP';
-
 const STORAGE_KEY = 'iron_rcamo_data_v6';
+
+let selectedTrainingGoal = 'mass';
+const GOAL_CONFIG = {
+  mass: { label: 'Masse', reps: '8–10', rest: 90 },
+  endurance: { label: 'Ausdauer', reps: '15–20', rest: 45 },
+  fatloss: { label: 'Abnehmen', reps: '12–15', rest: 45 }
+};
+
+function setTrainingGoal(goal) {
+  selectedTrainingGoal = goal;
+  document.querySelectorAll('.goal-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.goal === goal);
+  });
+}
 
 const DEFAULT_EQUIPMENT = [
   'PH Fitness Fusion X Pro Rack (Kabelzug)',
@@ -1299,7 +1334,8 @@ function shuffle(arr) {
 }
 
 function renderDiceResult(title, picked) {
-  lastDiceWorkout = { name: title, exIds: picked.map(e => e.id) };
+  const goalLabel = GOAL_CONFIG[selectedTrainingGoal].label;
+  lastDiceWorkout = { name: `${title} • ${goalLabel}`, exIds: picked.map(e => e.id) };
   let pairsHtml = '';
   for (let i = 0; i < picked.length; i += 2) {
     const letter = SUPERSET_LETTERS[Math.floor(i / 2)] || (Math.floor(i / 2) + 1);
@@ -1313,7 +1349,7 @@ function renderDiceResult(title, picked) {
   document.getElementById('dice-result').innerHTML = `
     <div style="background:var(--surface-2); border:1px solid var(--accent); border-radius:10px; padding:12px;">
       <div class="between" style="margin-bottom:8px;">
-        <strong style="color:var(--accent);">${title}</strong>
+        <strong style="color:var(--accent);">${title} (${goalLabel})</strong>
         <button class="btn btn-sm" onclick="startDiceWorkout()">▶ Starten</button>
       </div>
       ${pairsHtml}
@@ -1387,6 +1423,7 @@ function startPlan(planId) {
 }
 
 function beginWorkout(name, exIds) {
+  const targetReps = GOAL_CONFIG[selectedTrainingGoal].reps;
   activeWorkout = {
     name,
     startTime: Date.now(),
@@ -1397,9 +1434,9 @@ function beginWorkout(name, exIds) {
         name: ex ? ex.name : id,
         type: ex ? ex.type : 'reps',
         sets: [
-          { w: '', r: ex && ex.type === 'time' ? '180s' : '10', done: false },
-          { w: '', r: ex && ex.type === 'time' ? '180s' : '10', done: false },
-          { w: '', r: ex && ex.type === 'time' ? '180s' : '10', done: false }
+          { w: '', r: ex && ex.type === 'time' ? '180s' : targetReps, done: false },
+          { w: '', r: ex && ex.type === 'time' ? '180s' : targetReps, done: false },
+          { w: '', r: ex && ex.type === 'time' ? '180s' : targetReps, done: false }
         ]
       };
     })
@@ -1492,7 +1529,7 @@ function renderWorkoutView() {
 }
 
 function addSet(ei) {
-  const prev = activeWorkout.exercises[ei].sets.slice(-1)[0] || { w: '', r: '10' };
+  const prev = activeWorkout.exercises[ei].sets.slice(-1)[0] || { w: '', r: GOAL_CONFIG[selectedTrainingGoal].reps };
   activeWorkout.exercises[ei].sets.push({ w: prev.w, r: prev.r, done: false });
   renderWorkoutView();
 }
@@ -1510,14 +1547,14 @@ function removeExercise(ei) {
 function toggleSet(ei, si) {
   const s = activeWorkout.exercises[ei].sets[si];
   s.done = !s.done;
-  if (s.done) startRest(90);
+  if (s.done) startRest(GOAL_CONFIG[selectedTrainingGoal].rest);
   renderWorkoutView();
 }
 
 function addExerciseToLive() {
   const ex = getExercise(document.getElementById('add-ex-select').value);
   if (!ex) return;
-  activeWorkout.exercises.push({ id: ex.id, name: ex.name, type: ex.type, sets: [{ w: '', r: ex.type === 'time' ? '180s' : '10', done: false }] });
+  activeWorkout.exercises.push({ id: ex.id, name: ex.name, type: ex.type, sets: [{ w: '', r: ex.type === 'time' ? '180s' : GOAL_CONFIG[selectedTrainingGoal].reps, done: false }] });
   renderWorkoutView();
 }
 
@@ -1559,7 +1596,7 @@ function startRest(sec) {
     if (restSecondsLeft <= 0) { clearInterval(restInterval); playBeep(); }
   }, 1000);
 }
-function stopRest() { clearInterval(restInterval); restSecondsLeft = 90; updateRestDisplay(); }
+function stopRest() { clearInterval(restInterval); restSecondsLeft = GOAL_CONFIG[selectedTrainingGoal].rest; updateRestDisplay(); }
 function updateRestDisplay() {
   document.getElementById('rest-display').textContent = `${String(Math.floor(Math.max(0, restSecondsLeft)/60)).padStart(2,'0')}:${String(Math.max(0, restSecondsLeft)%60).padStart(2,'0')}`;
 }
