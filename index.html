@@ -349,6 +349,37 @@
       transition: width .25s ease;
     }
 
+    .pr-toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #050505;
+      font-weight: 900;
+      padding: 10px 18px;
+      border-radius: 999px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(223,255,0,.35);
+      animation: fade .2s ease;
+      display: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .balance-row { margin-bottom: 8px; font-size: 0.8rem; }
+    .balance-bar {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .balance-fill { height: 100%; background: var(--accent); transition: width .25s ease; }
+
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -402,6 +433,8 @@
   </style>
 </head>
 <body>
+
+  <div id="pr-toast" class="pr-toast">🏆 NEUER PR!</div>
 
   <header>
     <div class="brand">
@@ -521,6 +554,13 @@
       <div class="card">
         <h2>🏆 Deine Bestleistungen (PRs &amp; Power-Faktor)</h2>
         <div id="pr-list" class="muted" style="font-size:0.85rem;">Noch keine Rekorde gespeichert.</div>
+      </div>
+
+      <!-- Muskelgruppen-Balance (Letzte 7 Tage) -->
+      <div class="card">
+        <h2>📊 Muskelgruppen-Balance (7 Tage)</h2>
+        <p class="muted" style="font-size:0.76rem; margin-bottom:8px;">Erledigte Arbeitssätze der letzten 7 Tage pro Muskelgruppe.</p>
+        <div id="muscle-balance-list" class="muted" style="font-size:0.82rem;">Noch keine Sätze in den letzten 7 Tagen.</div>
       </div>
 
       <!-- Schnellstart Pläne -->
@@ -1097,6 +1137,30 @@ function calcPRs() {
   return Object.values(map).sort((a, b) => b.kg - a.kg).slice(0, 6);
 }
 
+function getHistoricalMaxWeight(exId) {
+  let max = 0;
+  state.history.forEach(w => {
+    (w.exercises || []).forEach(ex => {
+      if (ex.id !== exId || ex.type === 'time') return;
+      (ex.sets || []).forEach(st => {
+        if (!st.done) return;
+        const kg = parseFloat(String(st.w || '0').replace(',', '.')) || 0;
+        if (kg > max) max = kg;
+      });
+    });
+  });
+  return max;
+}
+
+function showPRToast(text) {
+  const el = document.getElementById('pr-toast');
+  if (!el) return;
+  el.textContent = text;
+  el.style.display = 'block';
+  clearTimeout(window._prTimer);
+  window._prTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
 function calcStreakWeeks() {
   if (!state.history.length) return 0;
   const weeks = new Set();
@@ -1155,6 +1219,36 @@ function saveExNote() {
 
 function closeExModal() {
   document.getElementById('ex-modal').classList.remove('open');
+}
+
+// ---------- MUSKELGRUPPEN-BALANCE (7 TAGE) ----------
+function renderMuscleBalance() {
+  const box = document.getElementById('muscle-balance-list');
+  if (!box) return;
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const counts = { Brust: 0, Rücken: 0, Beine: 0, Schultern: 0, Arme: 0, Bauch: 0 };
+  state.history.filter(w => new Date(w.date) >= weekAgo).forEach(w => {
+    (w.exercises || []).forEach(ex => {
+      const doneCount = (ex.sets || []).filter(s => s.done).length;
+      if (!doneCount) return;
+      const meta = getExercise(ex.id);
+      const grp = meta ? meta.group : '';
+      if (grp === 'Bizeps' || grp === 'Trizeps') counts.Arme += doneCount;
+      else if (counts[grp] !== undefined) counts[grp] += doneCount;
+    });
+  });
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  if (!total) {
+    box.innerHTML = '<span class="muted">Noch keine Sätze in den letzten 7 Tagen.</span>';
+    return;
+  }
+  const maxVal = Math.max(...Object.values(counts), 1);
+  box.innerHTML = Object.entries(counts).map(([name, val]) => `
+    <div class="balance-row">
+      <div class="between"><span><strong>${name}</strong></span><span style="color:var(--accent); font-weight:700;">${val} Sätze</span></div>
+      <div class="balance-bar"><div class="balance-fill" style="width:${Math.round((val / maxVal) * 100)}%;"></div></div>
+    </div>
+  `).join('');
 }
 
 // ---------- DASHBOARD ----------
@@ -1233,6 +1327,7 @@ function renderDashboard() {
   `).join('');
 
   renderBodyweight();
+  renderMuscleBalance();
 }
 
 // ---------- GEWICHTS-MANAGER & DIAGRAMM ----------
@@ -1453,6 +1548,41 @@ function updateElapsed() {
   document.getElementById('live-elapsed').textContent = `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
 }
 
+function swapExercise(ei) {
+  const current = activeWorkout.exercises[ei];
+  const curMeta = getExercise(current.id);
+  const group = curMeta ? curMeta.group : '';
+  const usedIds = new Set(activeWorkout.exercises.map(e => e.id));
+  const candidates = state.exercises.filter(e => e.group === group && !usedIds.has(e.id));
+  if (!candidates.length) {
+    alert(`Keine weitere ungenutzte Übung für ${group || 'diese Gruppe'} gefunden.`);
+    return;
+  }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  activeWorkout.exercises[ei] = {
+    id: pick.id,
+    name: pick.name,
+    type: pick.type,
+    sets: current.sets.map(s => ({ ...s, done: false }))
+  };
+  renderWorkoutView();
+}
+
+function showWarmup(ei) {
+  const ex = activeWorkout.exercises[ei];
+  const firstW = parseFloat(String((ex.sets[0] && ex.sets[0].w) || '0').replace(',', '.')) || 0;
+  const val = prompt(`Arbeitsgewicht in kg für "${ex.name}" eingeben:`, firstW > 0 ? firstW : '');
+  if (val === null) return;
+  const w = parseFloat(String(val).replace(',', '.')) || 0;
+  if (w < 10) { alert('Bitte ein Gewicht ab 10 kg eingeben.'); return; }
+  const round25 = (n) => Math.max(2.5, Math.round(n / 2.5) * 2.5);
+  const isBB = (getExercise(ex.id)?.equip || '').includes('Langhantel');
+  const set1 = isBB && w >= 40 ? '20 kg × 12 (Stange leer)' : `${round25(w * 0.4)} kg × 12`;
+  const set2 = `${round25(w * 0.55)} kg × 8`;
+  const set3 = `${round25(w * 0.75)} kg × 4`;
+  alert(`🔥 Aufwärmsätze für ${ex.name} (Ziel: ${w} kg):\n\n1. ${set1}\n2. ${set2}\n3. ${set3}\n\nDanach direkt mit deinen Arbeitssätzen starten!`);
+}
+
 function renderExerciseCard(ex, ei, tag) {
   const last = getLastPerformance(ex.id);
   const rec = getNextSetRecommendation(ex);
@@ -1466,6 +1596,8 @@ function renderExerciseCard(ex, ei, tag) {
           <button class="btn btn-xs btn-outline" onclick="openExModal('${ex.id}')" title="Anleitung &amp; Notiz">ℹ️</button>
         </div>
         <div class="row" style="gap:4px;">
+          <button class="btn btn-xs btn-outline" onclick="swapExercise(${ei})" title="Durch andere Übung derselben Muskelgruppe ersetzen">🔄</button>
+          ${ex.type !== 'time' ? `<button class="btn btn-xs btn-outline" onclick="showWarmup(${ei})" title="Aufwärmsätze berechnen">🔥</button>` : ''}
           <button class="btn btn-xs btn-outline" onclick="addSet(${ei})">+ Satz</button>
           <button class="btn btn-xs btn-danger" onclick="removeExercise(${ei})" title="Übung entfernen">✕</button>
         </div>
@@ -1547,7 +1679,14 @@ function removeExercise(ei) {
 function toggleSet(ei, si) {
   const s = activeWorkout.exercises[ei].sets[si];
   s.done = !s.done;
-  if (s.done) startRest(GOAL_CONFIG[selectedTrainingGoal].rest);
+  if (s.done) {
+    startRest(GOAL_CONFIG[selectedTrainingGoal].rest);
+    const ex = activeWorkout.exercises[ei];
+    const curW = parseFloat(String(s.w || '0').replace(',', '.')) || 0;
+    if (ex.type !== 'time' && curW > 0 && curW > getHistoricalMaxWeight(ex.id)) {
+      showPRToast(`🏆 NEUER PR: ${ex.name} (${curW} kg)!`);
+    }
+  }
   renderWorkoutView();
 }
 
