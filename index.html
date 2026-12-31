@@ -425,6 +425,17 @@
           </div>
           <span class="val" id="stat-volume">0 kg</span>
         </div>
+
+        <!-- Trainingsminuten pro Woche / Monat / Jahr / Gesamt -->
+        <div class="grid-3" style="margin-top:8px;">
+          <div class="stat"><div class="val" id="stat-min-week">0</div><div class="lbl">Min. Woche</div></div>
+          <div class="stat"><div class="val" id="stat-min-month">0</div><div class="lbl">Min. Monat</div></div>
+          <div class="stat"><div class="val" id="stat-min-year">0</div><div class="lbl">Min. Jahr</div></div>
+        </div>
+        <div class="muted" style="text-align:center; font-size:0.76rem; margin-top:6px;">
+          ⏱️ Gesamtzeit: <strong style="color:var(--accent);" id="stat-min-total">0 Min.</strong>
+        </div>
+
         <div style="margin-top:12px;">
           <div class="between" style="font-size:0.78rem;">
             <span class="muted">Wochenziel (<span id="week-goal-text">0 / 4</span> Einheiten)</span>
@@ -495,17 +506,21 @@
         <div id="dashboard-plans" class="grid-2"></div>
       </div>
 
-      <!-- Körpergewicht -->
+      <!-- Gewichts-Manager & Diagramm -->
       <div class="card">
         <div class="between" style="margin-bottom:8px;">
-          <h2 style="margin:0;">⚖️ Körpergewicht</h2>
+          <h2 style="margin:0;">⚖️ Gewichts-Manager</h2>
           <span class="chip accent" id="bw-latest">— kg</span>
         </div>
-        <div class="row">
+        <div class="row" style="margin-bottom:8px;">
           <input type="number" step="0.1" id="bw-input" placeholder="z. B. 62.0" style="flex:1;" />
           <button class="btn btn-sm" onclick="addBodyweight()">Speichern</button>
         </div>
-        <div id="bw-history" class="muted" style="font-size:0.78rem; margin-top:8px;"></div>
+        <div id="bw-trend" class="muted" style="font-size:0.78rem; margin-bottom:8px;"></div>
+        <div id="bw-chart" style="width:100%; height:130px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:8px; display:flex; align-items:center; justify-content:center;">
+          <span class="muted" style="font-size:0.78rem;">Mindestens 2 Einträge für das Diagramm.</span>
+        </div>
+        <div id="bw-history" class="muted" style="font-size:0.78rem;"></div>
       </div>
     </section>
 
@@ -1119,6 +1134,37 @@ function renderDashboard() {
   const totalSets = state.history.reduce((sum, w) => sum + w.exercises.reduce((s, e) => s + e.sets.filter(x => x.done).length, 0), 0);
   document.getElementById('stat-sets').textContent = totalSets;
 
+  // Trainingsminuten (Woche / Monat / Jahr / Gesamt)
+  const thisMonth = now.getMonth();
+  const thisYear = now.getFullYear();
+
+  const minWeek = state.history
+    .filter(w => new Date(w.date) >= weekAgo)
+    .reduce((sum, w) => sum + (Number(w.durationMin) || 0), 0);
+
+  const minMonth = state.history
+    .filter(w => {
+      const d = new Date(w.date);
+      return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+    })
+    .reduce((sum, w) => sum + (Number(w.durationMin) || 0), 0);
+
+  const minYear = state.history
+    .filter(w => new Date(w.date).getFullYear() === thisYear)
+    .reduce((sum, w) => sum + (Number(w.durationMin) || 0), 0);
+
+  const minTotal = state.history
+    .reduce((sum, w) => sum + (Number(w.durationMin) || 0), 0);
+
+  const formatTime = (m) => m >= 120
+    ? `${Math.floor(m / 60)}h ${m % 60}m`
+    : `${m} Min.`;
+
+  document.getElementById('stat-min-week').textContent = minWeek;
+  document.getElementById('stat-min-month').textContent = minMonth;
+  document.getElementById('stat-min-year').textContent = minYear >= 600 ? `${Math.round(minYear / 60)}h` : minYear;
+  document.getElementById('stat-min-total').textContent = `${minTotal.toLocaleString('de-DE')} Min. (${formatTime(minTotal)})`;
+
   const totalVolume = state.history.reduce((sum, w) => sum + (typeof w.volume === 'number' ? w.volume : calcWorkoutVolume(w)), 0);
   document.getElementById('stat-volume').textContent = formatVolume(totalVolume);
 
@@ -1154,23 +1200,92 @@ function renderDashboard() {
   renderBodyweight();
 }
 
+// ---------- GEWICHTS-MANAGER & DIAGRAMM ----------
 function addBodyweight() {
   const val = parseFloat(String(document.getElementById('bw-input').value || '').replace(',', '.'));
   if (!val || val <= 20) return;
   if (!state.bodyweight) state.bodyweight = [];
   state.bodyweight.unshift({ date: new Date().toISOString().slice(0, 10), kg: val });
-  state.bodyweight = state.bodyweight.slice(0, 30);
+  state.bodyweight = state.bodyweight.slice(0, 60);
   saveState();
   document.getElementById('bw-input').value = '';
+  renderDashboard();
+}
+
+function deleteBodyweight(index) {
+  if (!state.bodyweight) return;
+  state.bodyweight.splice(index, 1);
+  saveState();
   renderDashboard();
 }
 
 function renderBodyweight() {
   const list = state.bodyweight || [];
   document.getElementById('bw-latest').textContent = list.length ? `${list[0].kg.toLocaleString('de-DE')} kg` : '— kg';
-  document.getElementById('bw-history').textContent = list.length
-    ? 'Letzte Einträge: ' + list.slice(0, 5).map(e => `${e.date.slice(5)} (${e.kg} kg)`).join(' • ')
-    : 'Trage gelegentlich dein Gewicht ein, um deinen Verlauf & Power-Index zu sehen.';
+
+  const trendEl = document.getElementById('bw-trend');
+  if (list.length >= 2) {
+    const diffLast = list[0].kg - list[1].kg;
+    const diffFirst = list[0].kg - list[list.length - 1].kg;
+    const fmt = (n) => `${n > 0 ? '+' : ''}${n.toFixed(1).replace('.', ',')} kg`;
+    trendEl.innerHTML = `Zum letzten Eintrag: <strong style="color:var(--accent);">${fmt(diffLast)}</strong> • Gesamt (${list.length} Werte): <strong style="color:var(--accent);">${fmt(diffFirst)}</strong>`;
+  } else {
+    trendEl.textContent = 'Trage regelmäßig dein Gewicht ein, um deinen Verlauf im Diagramm zu sehen.';
+  }
+
+  const chartBox = document.getElementById('bw-chart');
+  if (list.length < 2) {
+    chartBox.innerHTML = '<span class="muted" style="font-size:0.78rem;">Mindestens 2 Einträge für das Diagramm.</span>';
+  } else {
+    const data = [...list].slice(0, 20).reverse();
+    const values = data.map(d => d.kg);
+    let min = Math.min(...values);
+    let max = Math.max(...values);
+    const pad = Math.max(0.5, (max - min) * 0.15);
+    min -= pad;
+    max += pad;
+
+    const w = 320, h = 110, px = 28, py = 14;
+    const xStep = (w - px * 2) / Math.max(1, data.length - 1);
+    const getX = (i) => px + i * xStep;
+    const getY = (v) => h - py - ((v - min) / (max - min || 1)) * (h - py * 2);
+
+    const points = data.map((d, i) => `${getX(i).toFixed(1)},${getY(d.kg).toFixed(1)}`).join(' ');
+    const areaPoints = `${getX(0).toFixed(1)},${h - py} ${points} ${getX(data.length - 1).toFixed(1)},${h - py}`;
+
+    const dots = data.map((d, i) =>
+      `<circle cx="${getX(i).toFixed(1)}" cy="${getY(d.kg).toFixed(1)}" r="3.2" fill="#dfff00" stroke="#050505" stroke-width="1" />`
+    ).join('');
+
+    chartBox.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:100%; display:block;">
+        <defs>
+          <linearGradient id="bwGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dfff00" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#dfff00" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="${px}" y1="${py}" x2="${w - px}" y2="${py}" stroke="#262626" stroke-dasharray="3 3"/>
+        <line x1="${px}" y1="${h - py}" x2="${w - px}" y2="${h - py}" stroke="#262626" stroke-dasharray="3 3"/>
+        <text x="2" y="${py + 4}" fill="#a1a1aa" font-size="9">${max.toFixed(1)}</text>
+        <text x="2" y="${h - py + 3}" fill="#a1a1aa" font-size="9">${min.toFixed(1)}</text>
+        <polygon points="${areaPoints}" fill="url(#bwGrad)" />
+        <polyline fill="none" stroke="#dfff00" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${points}" />
+        ${dots}
+        <text x="${px}" y="${h - 2}" fill="#a1a1aa" font-size="8">${data[0].date.slice(5)}</text>
+        <text x="${w - px}" y="${h - 2}" fill="#a1a1aa" font-size="8" text-anchor="end">${data[data.length - 1].date.slice(5)}</text>
+      </svg>
+    `;
+  }
+
+  document.getElementById('bw-history').innerHTML = list.length
+    ? list.slice(0, 6).map((e, i) => `
+        <div class="between" style="padding:4px 0; border-bottom:1px solid var(--border);">
+          <span>${e.date} • <strong style="color:var(--text);">${e.kg.toLocaleString('de-DE')} kg</strong></span>
+          <button class="btn btn-xs btn-outline" onclick="deleteBodyweight(${i})" title="Eintrag löschen">✕</button>
+        </div>
+      `).join('')
+    : '';
 }
 
 // ---------- WÜRFELN ----------
